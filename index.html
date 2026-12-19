@@ -132,24 +132,25 @@
     .panel { display: none; flex-direction: column; gap: 12px; }
     .panel.active { display: flex; }
 
-    /* WhatsApp-style left/right chat stream */
     #chatList {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
     .msg-row {
       display: flex;
       width: 100%;
     }
-    .msg-row.user {
-      justify-content: flex-end;
-    }
-    .msg-row.ai {
-      justify-content: flex-start;
+    .msg-row.user { justify-content: flex-end; }
+    .msg-row.ai { justify-content: flex-start; }
+
+    .msg-wrap {
+      max-width: min(82%, 720px);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
     .msg-card {
-      max-width: min(76%, 680px);
       border-radius: 16px;
       padding: 12px 16px;
       border: 1px solid var(--border);
@@ -171,6 +172,31 @@
       color: var(--text-muted);
       margin-bottom: 4px;
       display: block;
+    }
+
+    /* Action Bar under AI answers */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-left: 4px;
+    }
+    .act-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-dark);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .act-btn:hover { background: #f1edfb; }
+    .act-btn.active {
+      background: #e7e2ff;
+      border-color: #6c8cff;
+      color: #262254;
     }
 
     .card {
@@ -244,10 +270,51 @@
       border-color: #ff5ca8;
     }
 
+    /* Legal Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(19, 17, 38, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 18px;
+      max-width: 480px;
+      width: 100%;
+      padding: 20px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 88px;
+      background: #1b1836;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 1000;
+    }
+    .toast.show { opacity: 1; }
+
     @media (max-width: 780px) {
       aside { width: 190px; }
       .composer-wrap { left: 190px; }
-      .msg-card { max-width: 88%; }
+      .msg-wrap { max-width: 92%; }
     }
   </style>
 </head>
@@ -319,7 +386,7 @@
     <section id="panel-notebooks" class="panel">
       <div class="card">
         <h3>Notebooks</h3>
-        <textarea id="notebookText" rows="5" placeholder="Write scripts, notes, or SEO ideas..."></textarea>
+        <textarea id="notebookText" rows="6" placeholder="Write scripts, notes, or SEO ideas..."></textarea>
         <div class="row">
           <button class="btn-primary" onclick="saveNotebook()">Save Note</button>
         </div>
@@ -374,6 +441,20 @@
     </div>
   </div>
 
+  <!-- Legal Issue Modal -->
+  <div id="legalModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin:0;">⚖️ Report Legal Issue</h3>
+      <textarea id="legalReason" rows="4" placeholder="కాపీరైట్, తప్పుడు సమాచారం, లేదా లీగల్ సమస్య వివరాలు రాయండి..."></textarea>
+      <div class="row" style="justify-content:flex-end;">
+        <button class="btn-soft" onclick="closeLegalModal()">Cancel</button>
+        <button class="btn-primary" onclick="submitLegalReport()">Submit Report</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
   <script>
     const DEFAULT_WORKER = "https://mantrika-api.darshinisubramanyeswari.workers.dev";
     const URL_KEY = "mantrika_worker_url";
@@ -381,10 +462,22 @@
     const THEME_KEY = "mantrika_theme";
     const NOTE_KEY = "mantrika_note";
     const SCHED_KEY = "mantrika_sched";
+    const FEEDBACK_KEY = "mantrika_feedback";
+    const LEGAL_KEY = "mantrika_legal_reports";
 
     let activeRec = null;
     let finalTranscript = "";
     let triedFallback = false;
+    let legalTargetText = "";
+    let msgCounter = 0;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 2200);
+    }
 
     function getWorkerUrl() {
       const saved = (localStorage.getItem(URL_KEY) || "").trim().replace(/\/+$/, "");
@@ -416,7 +509,7 @@
       const clean = (!raw || raw.includes("github.io")) ? DEFAULT_WORKER : raw;
       localStorage.setItem(URL_KEY, clean);
       document.getElementById("workerUrlInput").value = clean;
-      appendCard("ai", `Worker URL సేవ్ అయింది: ${clean}`);
+      appendCard("ai", `Worker URL సేవ్ అయింది: ${clean}`, false, false);
     }
 
     function switchTab(tab, btn) {
@@ -444,11 +537,141 @@
       return `<span class="msg-label">మంత్రిక</span>${clean}`;
     }
 
-    function appendCard(role, text, isFormattedAi = false) {
+    function buildActionBar(msgId, rawText) {
+      const bar = document.createElement("div");
+      bar.className = "action-bar";
+      bar.dataset.msgId = msgId;
+
+      const makeBtn = (label, cls, onClick) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "act-btn " + (cls || "");
+        b.textContent = label;
+        b.onclick = onClick;
+        return b;
+      };
+
+      const likeBtn = makeBtn("👍 Like", "like-btn", () => rateAnswer(msgId, "like", bar));
+      const dislikeBtn = makeBtn("👎 Dislike", "dislike-btn", () => rateAnswer(msgId, "dislike", bar));
+      const copyBtn = makeBtn("📋 Copy", "", () => copyText(getCurrentAiText(msgId)));
+      const shareBtn = makeBtn("📤 Share", "", () => shareText(getCurrentAiText(msgId)));
+      const branchBtn = makeBtn("🌿 Branch in new chat", "", () => branchInNewChat(getCurrentAiText(msgId)));
+      const docsBtn = makeBtn("📄 Export to Docs", "", () => exportToDocs(getCurrentAiText(msgId)));
+      const gmailBtn = makeBtn("✉️ Draft in Gmail", "", () => draftInGmail(getCurrentAiText(msgId)));
+      const legalBtn = makeBtn("⚖️ Report legal issue", "", () => openLegalModal(getCurrentAiText(msgId)));
+
+      bar.append(likeBtn, dislikeBtn, copyBtn, shareBtn, branchBtn, docsBtn, gmailBtn, legalBtn);
+      bar._rawText = rawText;
+      return bar;
+    }
+
+    function getCurrentAiText(msgId) {
+      const row = document.querySelector(`.msg-row[data-msg-id="${msgId}"]`);
+      return (row && row.dataset.rawText) || "";
+    }
+
+    function rateAnswer(msgId, vote, bar) {
+      const store = JSON.parse(localStorage.getItem(FEEDBACK_KEY) || "{}");
+      store[msgId] = store[msgId] === vote ? null : vote;
+      localStorage.setItem(FEEDBACK_KEY, JSON.stringify(store));
+
+      const likeBtn = bar.querySelector(".like-btn");
+      const dislikeBtn = bar.querySelector(".dislike-btn");
+      likeBtn.classList.toggle("active", store[msgId] === "like");
+      dislikeBtn.classList.toggle("active", store[msgId] === "dislike");
+      showToast(store[msgId] ? `Feedback saved: ${store[msgId]}` : "Feedback cleared");
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("కాపీ అయింది!");
+      } catch (_) {
+        showToast("కాపీ చేయలేకపోయాను");
+      }
+    }
+
+    async function shareText(text) {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Mantrika AI Answer", text });
+          return;
+        } catch (_) {}
+      }
+      await copyText(text);
+      showToast("Share లింక్/టెక్స్ట్ కాపీ అయింది");
+    }
+
+    function branchInNewChat(text) {
+      resetChat();
+      const snippet = text.slice(0, 600);
+      appendCard("ai", `బ్రాంచ్ చాట్ ప్రారంభమైంది. దీని ఆధారంగా కొనసాగిద్దాం:\n\n${snippet}`, true, true);
+      document.getElementById("composerInput").focus();
+      showToast("కొత్త బ్రాంచ్ చాట్ సిద్ధం");
+    }
+
+    function exportToDocs(text) {
+      const safeTitle = "Mantrika_Answer_" + new Date().toISOString().slice(0, 10);
+      const htmlDoc = `<html><head><meta charset="utf-8"><title>${safeTitle}</title></head><body><pre style="font-family:Segoe UI,sans-serif;white-space:pre-wrap;">${escapeHtml(text)}</pre></body></html>`;
+      const blob = new Blob([htmlDoc], { type: "application/msword" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${safeTitle}.doc`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+
+      const prevNote = localStorage.getItem(NOTE_KEY) || "";
+      localStorage.setItem(NOTE_KEY, (prevNote ? prevNote + "\n\n---\n\n" : "") + text);
+      document.getElementById("notebookText").value = localStorage.getItem(NOTE_KEY);
+      showToast("Docs (.doc) డౌన్‌లోడ్ & Notebook లో సేవ్ అయింది");
+    }
+
+    function draftInGmail(text) {
+      const subject = encodeURIComponent("Mantrika AI — సమాధానం");
+      const body = encodeURIComponent(text);
+      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&su=${subject}&body=${body}`;
+      window.open(gmailUrl, "_blank", "noopener,noreferrer");
+      showToast("Gmail డ్రాఫ్ట్ తెరవబడింది");
+    }
+
+    function openLegalModal(text) {
+      legalTargetText = text;
+      document.getElementById("legalReason").value = "";
+      document.getElementById("legalModal").classList.add("open");
+    }
+
+    function closeLegalModal() {
+      document.getElementById("legalModal").classList.remove("open");
+    }
+
+    function submitLegalReport() {
+      const reason = (document.getElementById("legalReason").value || "").trim();
+      if (!reason) {
+        showToast("దయచేసి కారణం రాయండి");
+        return;
+      }
+      const reports = JSON.parse(localStorage.getItem(LEGAL_KEY) || "[]");
+      reports.push({
+        time: new Date().toISOString(),
+        reason,
+        excerpt: legalTargetText.slice(0, 300)
+      });
+      localStorage.setItem(LEGAL_KEY, JSON.stringify(reports));
+      closeLegalModal();
+      showToast("లీగల్ రిపోర్ట్ సేవ్ అయింది");
+    }
+
+    function appendCard(role, text, isFormattedAi = false, showActions = false) {
+      const msgId = "msg_" + (++msgCounter);
       const list = document.getElementById("chatList");
       const row = document.createElement("div");
       row.className = `msg-row ${role}`;
+      row.dataset.msgId = msgId;
+      row.dataset.rawText = String(text);
       row.dataset.text = String(text).toLowerCase();
+
+      const wrap = document.createElement("div");
+      wrap.className = "msg-wrap";
 
       const card = document.createElement("div");
       card.className = "msg-card";
@@ -460,18 +683,33 @@
         card.innerHTML = `<span class="msg-label">మంత్రిక</span>${escapeHtml(text)}`;
       }
 
-      row.appendChild(card);
+      wrap.appendChild(card);
+      if (role === "ai" && showActions) {
+        wrap.appendChild(buildActionBar(msgId, text));
+      }
+
+      row.appendChild(wrap);
       list.appendChild(row);
       row.scrollIntoView({ behavior: "smooth", block: "end" });
       return row;
     }
 
     function updateAiRow(row, text, isError = false) {
+      const msgId = row.dataset.msgId;
+      row.dataset.rawText = String(text);
       row.dataset.text = String(text).toLowerCase();
-      const card = row.querySelector(".msg-card");
+
+      const wrap = row.querySelector(".msg-wrap");
+      const card = wrap.querySelector(".msg-card");
       card.innerHTML = isError
         ? `<span class="msg-label">మంత్రిక</span>${escapeHtml(text)}`
         : formatAiHtml(text);
+
+      const oldBar = wrap.querySelector(".action-bar");
+      if (oldBar) oldBar.remove();
+      if (!isError) {
+        wrap.appendChild(buildActionBar(msgId, text));
+      }
       row.scrollIntoView({ behavior: "smooth", block: "end" });
     }
 
@@ -509,7 +747,7 @@
       finalTranscript = "";
 
       appendCard("user", prompt);
-      const pendingRow = appendCard("ai", "Sending...");
+      const pendingRow = appendCard("ai", "Sending...", false, false);
 
       const url = getWorkerUrl();
       const lang = getLang().startsWith("en") ? "en" : "te";
@@ -545,7 +783,7 @@
     function toggleVoice() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        appendCard("ai", "ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ సపోర్ట్ లేదు. Google Chrome వాడండి.");
+        appendCard("ai", "ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ సపోర్ట్ లేదు. Google Chrome వాడండి.", false, false);
         return;
       }
 
@@ -591,18 +829,18 @@
           triedFallback = true;
           localStorage.setItem(LANG_KEY, "en-IN");
           updateMeta("te-IN failed → switched to en-IN");
-          appendCard("ai", "తెలుగు వాయిస్ సర్వీస్ అందుబాటులో లేనందున en-IN కి మార్చాను. మళ్ళీ 🎤 నొక్కండి.");
+          appendCard("ai", "తెలుగు వాయిస్ సర్వీస్ అందుబాటులో లేనందున en-IN కి మార్చాను. మళ్ళీ 🎤 నొక్కండి.", false, false);
           return;
         }
 
         if (err === "not-allowed" || err === "service-not-allowed") {
-          appendCard("ai", "మైక్ పర్మిషన్ బ్లాక్ అయింది. Chrome Site Settings లో Microphone ని Allow చేయండి.");
+          appendCard("ai", "మైక్ పర్మిషన్ బ్లాక్ అయింది. Chrome Site Settings లో Microphone ని Allow చేయండి.", false, false);
         } else if (err === "no-speech") {
-          appendCard("ai", "మాట వినిపించలేదు. మైక్ దగ్గరగా మాట్లాడి మళ్ళీ 🎤 నొక్కండి.");
+          appendCard("ai", "మాట వినిపించలేదు. మైక్ దగ్గరగా మాట్లాడి మళ్ళీ 🎤 నొక్కండి.", false, false);
         } else if (err === "audio-capture") {
-          appendCard("ai", "మైక్రోఫోన్ కనెక్ట్ కాలేదు. Windows Privacy → Microphone ఆన్‌లో ఉందో చూడండి.");
+          appendCard("ai", "మైక్రోఫోన్ కనెక్ట్ కాలేదు. Windows Privacy → Microphone ఆన్‌లో ఉందో చూడండి.", false, false);
         } else {
-          appendCard("ai", `మైక్ ఎర్రర్ (${err}). మళ్ళీ 🎤 నొక్కి చూడండి.`);
+          appendCard("ai", `మైక్ ఎర్రర్ (${err}). మళ్ళీ 🎤 నొక్కి చూడండి.`, false, false);
         }
       };
 
@@ -616,19 +854,19 @@
         rec.start();
       } catch (err) {
         stopVoice();
-        appendCard("ai", `మైక్ ప్రారంభించలేకపోయాను: ${err.message}`);
+        appendCard("ai", `మైక్ ప్రారంభించలేకపోయాను: ${err.message}`, false, false);
       }
     }
 
     function saveNotebook() {
       localStorage.setItem(NOTE_KEY, document.getElementById("notebookText").value);
-      appendCard("ai", "నోట్‌బుక్ సేవ్ అయింది.");
+      showToast("నోట్‌బుక్ సేవ్ అయింది");
     }
 
     function renderSchedules() {
       const arr = JSON.parse(localStorage.getItem(SCHED_KEY) || "[]");
       document.getElementById("schedList").innerHTML = arr
-        .map(x => `<div class="msg-row ai"><div class="msg-card">⏰ ${escapeHtml(x.title)} — ${escapeHtml(x.time)}</div></div>`)
+        .map(x => `<div class="msg-row ai"><div class="msg-wrap"><div class="msg-card">⏰ ${escapeHtml(x.title)} — ${escapeHtml(x.time)}</div></div></div>`)
         .join("");
     }
 
@@ -650,6 +888,7 @@
       resetChat();
       renderSchedules();
       updateMeta();
+      showToast("Local data cleared");
     }
 
     setTheme(localStorage.getItem(THEME_KEY) || "default");
