@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://darshinisubramanyeswari-ctrl.github.io/mantrika--app/sitemap.xml
