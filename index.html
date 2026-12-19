@@ -99,7 +99,7 @@
       flex: 1;
       min-width: 0;
       background: var(--canvas-bg);
-      padding: 18px 24px 110px;
+      padding: 18px 24px 115px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -108,8 +108,9 @@
 
     .topbar {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
+      flex-wrap: wrap;
     }
     .menu-btn {
       display: none;
@@ -125,7 +126,7 @@
     }
     .search-bar {
       flex: 1;
-      min-width: 0;
+      min-width: 180px;
       display: flex;
       gap: 8px;
       background: var(--card-bg);
@@ -152,6 +153,11 @@
       cursor: pointer;
       font-weight: 600;
       white-space: nowrap;
+    }
+    .btn-soft.active {
+      background: #e5deff;
+      border-color: #6c8cff;
+      color: #211c52;
     }
 
     .hero-banner {
@@ -192,10 +198,11 @@
     .msg-row.ai { justify-content: flex-start; }
 
     .msg-wrap {
-      max-width: min(82%, 720px);
+      max-width: min(84%, 720px);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
+      position: relative;
     }
     .msg-card {
       border-radius: 16px;
@@ -221,29 +228,71 @@
       margin-bottom: 4px;
       display: block;
     }
+    .msg-card img {
+      max-width: 100%;
+      border-radius: 12px;
+      margin-top: 8px;
+      display: block;
+    }
 
+    /* Gemini-style compact icon action row */
     .action-bar {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding-left: 4px;
+      align-items: center;
+      gap: 2px;
+      padding-left: 2px;
+      position: relative;
     }
-    .act-btn {
-      border: 1px solid var(--border);
-      background: #ffffff;
+    .icon-act {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .icon-act:hover {
+      background: rgba(108, 140, 255, 0.14);
       color: var(--text-dark);
-      font-size: 12px;
+    }
+    .icon-act.active {
+      background: rgba(108, 140, 255, 0.22);
+      color: #2f2873;
+    }
+
+    .more-menu {
+      position: absolute;
+      top: 36px;
+      left: 0;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 10px 26px rgba(19, 17, 38, 0.16);
+      display: none;
+      flex-direction: column;
+      min-width: 185px;
+      z-index: 1350;
+    }
+    .more-menu.open { display: flex; }
+    .more-item {
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
+      color: var(--text-dark);
       cursor: pointer;
     }
-    .act-btn:hover { background: #f1edfb; }
-    .act-btn.active {
-      background: #e7e2ff;
-      border-color: #6c8cff;
-      color: #262254;
-    }
+    .more-item:hover { background: #f3effc; }
 
     .card {
       background: var(--card-bg);
@@ -298,6 +347,7 @@
       align-items: center;
       gap: 6px;
       box-shadow: 0 10px 28px rgba(31, 32, 51, 0.12);
+      position: relative;
     }
     .composer input {
       flex: 1;
@@ -320,6 +370,61 @@
     .icon-btn.listening {
       background: #ffe1ee;
       border-color: #ff5ca8;
+    }
+
+    .plus-menu {
+      position: fixed;
+      bottom: 76px;
+      left: 268px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 12px 30px rgba(19, 17, 38, 0.18);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 215px;
+      z-index: 1400;
+    }
+    .plus-menu.open { display: flex; }
+    .plus-item {
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-dark);
+      cursor: pointer;
+    }
+    .plus-item:hover { background: #f3effc; }
+
+    .attachment-strip {
+      max-width: 980px;
+      margin: 0 auto 8px;
+      display: none;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .attachment-strip.has-files { display: flex; }
+    .attach-chip {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .attach-chip button {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 700;
     }
 
     .modal-backdrop {
@@ -362,7 +467,6 @@
     }
     .toast.show { opacity: 1; }
 
-    /* Mobile Drawer Layout */
     @media (max-width: 780px) {
       aside {
         position: fixed;
@@ -377,9 +481,10 @@
       aside.open { transform: translateX(0); }
       .close-drawer-btn { display: inline-block; }
       .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
-      main { padding: 14px 14px 104px; }
+      main { padding: 14px 14px 112px; }
       .hero-banner h2 { font-size: 24px; }
       .composer-wrap { left: 0; right: 0; padding: 8px 10px 14px; }
+      .plus-menu { left: 16px; bottom: 74px; }
       .composer .btn-primary { padding: 9px 12px; font-size: 13px; }
       .msg-wrap { max-width: 92%; }
     }
@@ -413,6 +518,7 @@
         <input id="searchInput" type="text" placeholder="Search chats, assets, notebooks..." oninput="filterChats()" />
         <button class="btn-soft" onclick="clearSearch()">Clear</button>
       </div>
+      <button id="autoVoiceBtn" class="btn-soft" onclick="toggleAutoSpeak()" title="Auto read AI replies">🔊 Voice</button>
     </div>
 
     <section class="hero-banner">
@@ -507,9 +613,21 @@
     </section>
   </main>
 
+  <input id="fileInputDocs" type="file" multiple accept=".txt,.md,.csv,.json,.pdf,.doc,.docx" style="display:none" onchange="handleFilesSelected(event, 'file')" />
+  <input id="fileInputImage" type="file" multiple accept="image/*" style="display:none" onchange="handleFilesSelected(event, 'image')" />
+  <input id="fileInputCamera" type="file" accept="image/*" capture="environment" style="display:none" onchange="handleFilesSelected(event, 'camera')" />
+
+  <div id="plusMenu" class="plus-menu">
+    <button type="button" class="plus-item" onclick="triggerUpload('file')">📁 Upload Files</button>
+    <button type="button" class="plus-item" onclick="triggerUpload('image')">🖼️ Gallery / Photos</button>
+    <button type="button" class="plus-item" onclick="triggerUpload('camera')">📷 Camera</button>
+    <button type="button" class="plus-item" onclick="resetChat(); closePlusMenu();">✨ New Chat</button>
+  </div>
+
   <div class="composer-wrap">
+    <div id="attachmentStrip" class="attachment-strip"></div>
     <div class="composer">
-      <button class="icon-btn" title="New Chat" onclick="resetChat()">+</button>
+      <button id="plusBtn" class="icon-btn" title="Attach or New Chat" onclick="togglePlusMenu(event)">+</button>
       <input id="composerInput" type="text" placeholder="Ask Mantrika..." onkeydown="if(event.key==='Enter') sendChat()" />
       <button id="micBtn" class="icon-btn" title="Voice Input" onclick="toggleVoice()">🎤</button>
       <button class="btn-primary" onclick="sendChat()">Send</button>
@@ -538,24 +656,15 @@
     const SCHED_KEY = "mantrika_sched";
     const FEEDBACK_KEY = "mantrika_feedback";
     const LEGAL_KEY = "mantrika_legal_reports";
+    const AUTO_VOICE_KEY = "mantrika_auto_voice";
 
     let activeRec = null;
     let finalTranscript = "";
     let triedFallback = false;
     let legalTargetText = "";
     let msgCounter = 0;
-
-    function toggleDrawer() {
-      const sb = document.getElementById("sidebar");
-      const bd = document.getElementById("drawerBackdrop");
-      const isOpen = sb.classList.toggle("open");
-      bd.classList.toggle("open", isOpen);
-    }
-
-    function closeDrawer() {
-      document.getElementById("sidebar").classList.remove("open");
-      document.getElementById("drawerBackdrop").classList.remove("open");
-    }
+    let pendingAttachments = [];
+    let savedAssets = [];
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -565,30 +674,134 @@
       showToast._timer = setTimeout(() => t.classList.remove("show"), 2200);
     }
 
+    function toggleDrawer() {
+      const isOpen = document.getElementById("sidebar").classList.toggle("open");
+      document.getElementById("drawerBackdrop").classList.toggle("open", isOpen);
+    }
+    function closeDrawer() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+
+    function togglePlusMenu(e) {
+      e.stopPropagation();
+      document.getElementById("plusMenu").classList.toggle("open");
+    }
+    function closePlusMenu() {
+      document.getElementById("plusMenu").classList.remove("open");
+    }
+    function closeAllMoreMenus() {
+      document.querySelectorAll(".more-menu.open").forEach(m => m.classList.remove("open"));
+    }
+
+    document.addEventListener("click", (e) => {
+      const menu = document.getElementById("plusMenu");
+      const btn = document.getElementById("plusBtn");
+      if (menu && !menu.contains(e.target) && e.target !== btn) closePlusMenu();
+      if (!e.target.closest(".more-wrap")) closeAllMoreMenus();
+    });
+
+    function triggerUpload(kind) {
+      closePlusMenu();
+      if (kind === "image") document.getElementById("fileInputImage").click();
+      else if (kind === "camera") document.getElementById("fileInputCamera").click();
+      else document.getElementById("fileInputDocs").click();
+    }
+
+    function handleFilesSelected(event, kind) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      files.forEach((file) => {
+        const isImg = file.type.startsWith("image/");
+        const reader = new FileReader();
+        reader.onload = () => {
+          const item = {
+            name: file.name,
+            type: file.type || kind,
+            isImage: isImg,
+            dataUrl: isImg ? reader.result : null,
+            textSnippet: !isImg && typeof reader.result === "string" ? reader.result.slice(0, 1500) : ""
+          };
+          pendingAttachments.push(item);
+          if (isImg) { savedAssets.push(item); renderAssets(); }
+          renderAttachmentStrip();
+          showToast(`అటాచ్ అయింది: ${file.name}`);
+        };
+        if (isImg) reader.readAsDataURL(file);
+        else reader.readAsText(file);
+      });
+      event.target.value = "";
+    }
+
+    function renderAttachmentStrip() {
+      const strip = document.getElementById("attachmentStrip");
+      strip.innerHTML = "";
+      strip.classList.toggle("has-files", pendingAttachments.length > 0);
+      pendingAttachments.forEach((att, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "attach-chip";
+        chip.innerHTML = `<span>${att.isImage ? "🖼️" : "📄"} ${escapeHtml(att.name)}</span><button type="button" onclick="removeAttachment(${idx})">✕</button>`;
+        strip.appendChild(chip);
+      });
+    }
+
+    function removeAttachment(idx) {
+      pendingAttachments.splice(idx, 1);
+      renderAttachmentStrip();
+    }
+
+    function renderAssets() {
+      const el = document.getElementById("assetsList");
+      if (!savedAssets.length) { el.textContent = "No assets saved yet."; return; }
+      el.innerHTML = savedAssets.map(a =>
+        `<div class="msg-row ai"><div class="msg-wrap"><div class="msg-card"><span class="msg-label">${escapeHtml(a.name)}</span><img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" /></div></div></div>`
+      ).join("");
+    }
+
+    function isAutoSpeakEnabled() { return localStorage.getItem(AUTO_VOICE_KEY) === "true"; }
+    function updateAutoVoiceBtn() {
+      const btn = document.getElementById("autoVoiceBtn");
+      const on = isAutoSpeakEnabled();
+      btn.classList.toggle("active", on);
+      btn.textContent = on ? "🔊 Voice ON" : "🔊 Voice";
+    }
+    function toggleAutoSpeak() {
+      const next = !isAutoSpeakEnabled();
+      localStorage.setItem(AUTO_VOICE_KEY, String(next));
+      updateAutoVoiceBtn();
+      if (!next && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      showToast(next ? "వాయిస్ అసిస్టెంట్ ఆన్ అయింది" : "వాయిస్ అసిస్టెంట్ ఆఫ్ అయింది");
+    }
+
+    function speakText(rawText) {
+      if (!("speechSynthesis" in window)) { showToast("వాయిస్ రీడర్ సపోర్ట్ లేదు"); return; }
+      const clean = String(rawText || "").replace(/\*\*|[*#]/g, "").trim();
+      if (!clean) return;
+      if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); showToast("చదవడం ఆగింది"); return; }
+      const utter = new SpeechSynthesisUtterance(clean);
+      const voices = window.speechSynthesis.getVoices() || [];
+      const prefLang = getLang();
+      const match =
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefLang.slice(0, 2).toLowerCase())) ||
+        voices.find(v => v.lang && v.lang.toLowerCase().includes("in")) ||
+        null;
+      if (match) utter.voice = match;
+      utter.lang = prefLang;
+      utter.rate = 1.0;
+      window.speechSynthesis.speak(utter);
+    }
+
     function getWorkerUrl() {
       const saved = (localStorage.getItem(URL_KEY) || "").trim().replace(/\/+$/, "");
       if (!saved || saved.includes("github.io")) return DEFAULT_WORKER;
       return saved;
     }
-
-    function getLang() {
-      return localStorage.getItem(LANG_KEY) || "te-IN";
-    }
-
+    function getLang() { return localStorage.getItem(LANG_KEY) || "te-IN"; }
     function updateMeta(customText) {
-      document.getElementById("statusMeta").textContent =
-        customText || `Mic ready • ${getLang()} • API Connected`;
+      document.getElementById("statusMeta").textContent = customText || `Mic ready • ${getLang()} • API Connected`;
     }
-
-    function setLang(lang) {
-      localStorage.setItem(LANG_KEY, lang);
-      updateMeta();
-    }
-
-    function setTheme(theme) {
-      localStorage.setItem(THEME_KEY, theme);
-      document.body.classList.toggle("berry-theme", theme === "berry");
-    }
+    function setLang(lang) { localStorage.setItem(LANG_KEY, lang); updateMeta(); }
+    function setTheme(theme) { localStorage.setItem(THEME_KEY, theme); document.body.classList.toggle("berry-theme", theme === "berry"); }
 
     function saveWorkerUrl() {
       const raw = (document.getElementById("workerUrlInput").value || "").trim().replace(/\/+$/, "");
@@ -609,10 +822,7 @@
     }
 
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
     function formatAiHtml(raw) {
@@ -624,31 +834,58 @@
       return `<span class="msg-label">మంత్రిక</span>${clean}`;
     }
 
-    function buildActionBar(msgId, rawText) {
+    function buildActionBar(msgId) {
       const bar = document.createElement("div");
       bar.className = "action-bar";
       bar.dataset.msgId = msgId;
 
-      const makeBtn = (label, cls, onClick) => {
+      const makeIcon = (symbol, title, cls, onClick) => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "act-btn " + (cls || "");
-        b.textContent = label;
+        b.className = "icon-act " + (cls || "");
+        b.title = title;
+        b.setAttribute("aria-label", title);
+        b.textContent = symbol;
         b.onclick = onClick;
         return b;
       };
 
-      const likeBtn = makeBtn("👍 Like", "like-btn", () => rateAnswer(msgId, "like", bar));
-      const dislikeBtn = makeBtn("👎 Dislike", "dislike-btn", () => rateAnswer(msgId, "dislike", bar));
-      const copyBtn = makeBtn("📋 Copy", "", () => copyText(getCurrentAiText(msgId)));
-      const shareBtn = makeBtn("📤 Share", "", () => shareText(getCurrentAiText(msgId)));
-      const branchBtn = makeBtn("🌿 Branch in new chat", "", () => branchInNewChat(getCurrentAiText(msgId)));
-      const docsBtn = makeBtn("📄 Export to Docs", "", () => exportToDocs(getCurrentAiText(msgId)));
-      const gmailBtn = makeBtn("✉️ Draft in Gmail", "", () => draftInGmail(getCurrentAiText(msgId)));
-      const legalBtn = makeBtn("⚖️ Report legal issue", "", () => openLegalModal(getCurrentAiText(msgId)));
+      const likeBtn = makeIcon("👍", "Like", "like-btn", () => rateAnswer(msgId, "like", bar));
+      const dislikeBtn = makeIcon("👎", "Dislike", "dislike-btn", () => rateAnswer(msgId, "dislike", bar));
+      const readBtn = makeIcon("🔊", "Read aloud", "", () => speakText(getCurrentAiText(msgId)));
+      const copyBtn = makeIcon("📋", "Copy", "", () => copyText(getCurrentAiText(msgId)));
+      const shareBtn = makeIcon("📤", "Share", "", () => shareText(getCurrentAiText(msgId)));
 
-      bar.append(likeBtn, dislikeBtn, copyBtn, shareBtn, branchBtn, docsBtn, gmailBtn, legalBtn);
-      bar._rawText = rawText;
+      const moreWrap = document.createElement("div");
+      moreWrap.className = "more-wrap";
+      moreWrap.style.position = "relative";
+
+      const moreMenu = document.createElement("div");
+      moreMenu.className = "more-menu";
+
+      const addMenuItem = (label, fn) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "more-item";
+        item.textContent = label;
+        item.onclick = () => { closeAllMoreMenus(); fn(); };
+        moreMenu.appendChild(item);
+      };
+
+      addMenuItem("🌿 Branch in new chat", () => branchInNewChat(getCurrentAiText(msgId)));
+      addMenuItem("📄 Export to Docs", () => exportToDocs(getCurrentAiText(msgId)));
+      addMenuItem("✉️ Draft in Gmail", () => draftInGmail(getCurrentAiText(msgId)));
+      addMenuItem("⚖️ Report legal issue", () => openLegalModal(getCurrentAiText(msgId)));
+
+      const moreBtn = makeIcon("⋯", "More options", "", (e) => {
+        e.stopPropagation();
+        const isOpen = moreMenu.classList.contains("open");
+        closeAllMoreMenus();
+        moreMenu.classList.toggle("open", !isOpen);
+      });
+
+      moreWrap.append(moreBtn, moreMenu);
+      bar.append(likeBtn, dislikeBtn, readBtn, copyBtn, shareBtn, moreWrap);
       return bar;
     }
 
@@ -663,33 +900,27 @@
       localStorage.setItem(FEEDBACK_KEY, JSON.stringify(store));
       bar.querySelector(".like-btn").classList.toggle("active", store[msgId] === "like");
       bar.querySelector(".dislike-btn").classList.toggle("active", store[msgId] === "dislike");
-      showToast(store[msgId] ? `Feedback saved: ${store[msgId]}` : "Feedback cleared");
+      showToast(store[msgId] ? `Feedback: ${store[msgId]}` : "Cleared");
     }
 
     async function copyText(text) {
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast("కాపీ అయింది!");
-      } catch (_) {
-        showToast("కాపీ చేయలేకపోయాను");
-      }
+      try { await navigator.clipboard.writeText(text); showToast("కాపీ అయింది!"); }
+      catch (_) { showToast("కాపీ చేయలేకపోయాను"); }
     }
 
     async function shareText(text) {
       if (navigator.share) {
-        try {
-          await navigator.share({ title: "Mantrika AI Answer", text });
-          return;
-        } catch (_) {}
+        try { await navigator.share({ title: "Mantrika AI Answer", text }); return; }
+        catch (_) {}
       }
       await copyText(text);
-      showToast("Share టెక్స్ట్ కాపీ అయింది");
+      showToast("టెక్స్ట్ కాపీ అయింది");
     }
 
     function branchInNewChat(text) {
       resetChat();
       const snippet = text.slice(0, 600);
-      appendCard("ai", `బ్రాంచ్ చాట్ ప్రారంభమైంది. దీని ఆధారంగా కొనసాగిద్దాం:\n\n${snippet}`, true, true);
+      appendCard("ai", `బ్రాంచ్ చాట్:\n\n${snippet}`, true, true);
       document.getElementById("composerInput").focus();
       showToast("కొత్త బ్రాంచ్ చాట్ సిద్ధం");
     }
@@ -703,18 +934,16 @@
       a.download = `${safeTitle}.doc`;
       a.click();
       URL.revokeObjectURL(a.href);
-
       const prevNote = localStorage.getItem(NOTE_KEY) || "";
       localStorage.setItem(NOTE_KEY, (prevNote ? prevNote + "\n\n---\n\n" : "") + text);
       document.getElementById("notebookText").value = localStorage.getItem(NOTE_KEY);
-      showToast("Docs (.doc) డౌన్‌లోడ్ & Notebook లో సేవ్ అయింది");
+      showToast("Docs & Notebook లో సేవ్ అయింది");
     }
 
     function draftInGmail(text) {
       const subject = encodeURIComponent("Mantrika AI — సమాధానం");
       const body = encodeURIComponent(text);
-      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&su=${subject}&body=${body}`;
-      window.open(gmailUrl, "_blank", "noopener,noreferrer");
+      window.open(`https://mail.google.com/mail/?view=cm&fs=1&su=${subject}&body=${body}`, "_blank", "noopener,noreferrer");
       showToast("Gmail డ్రాఫ్ట్ తెరవబడింది");
     }
 
@@ -723,17 +952,10 @@
       document.getElementById("legalReason").value = "";
       document.getElementById("legalModal").classList.add("open");
     }
-
-    function closeLegalModal() {
-      document.getElementById("legalModal").classList.remove("open");
-    }
-
+    function closeLegalModal() { document.getElementById("legalModal").classList.remove("open"); }
     function submitLegalReport() {
       const reason = (document.getElementById("legalReason").value || "").trim();
-      if (!reason) {
-        showToast("దయచేసి కారణం రాయండి");
-        return;
-      }
+      if (!reason) { showToast("దయచేసి కారణం రాయండి"); return; }
       const reports = JSON.parse(localStorage.getItem(LEGAL_KEY) || "[]");
       reports.push({ time: new Date().toISOString(), reason, excerpt: legalTargetText.slice(0, 300) });
       localStorage.setItem(LEGAL_KEY, JSON.stringify(reports));
@@ -741,7 +963,7 @@
       showToast("లీగల్ రిపోర్ట్ సేవ్ అయింది");
     }
 
-    function appendCard(role, text, isFormattedAi = false, showActions = false) {
+    function appendCard(role, text, isFormattedAi = false, showActions = false, images = []) {
       const msgId = "msg_" + (++msgCounter);
       const list = document.getElementById("chatList");
       const row = document.createElement("div");
@@ -755,18 +977,19 @@
 
       const card = document.createElement("div");
       card.className = "msg-card";
-      if (role === "user") {
-        card.innerHTML = `<span class="msg-label">మీరు</span>${escapeHtml(text)}`;
-      } else if (isFormattedAi) {
-        card.innerHTML = formatAiHtml(text);
-      } else {
-        card.innerHTML = `<span class="msg-label">మంత్రిక</span>${escapeHtml(text)}`;
-      }
+      if (role === "user") card.innerHTML = `<span class="msg-label">మీరు</span>${escapeHtml(text)}`;
+      else if (isFormattedAi) card.innerHTML = formatAiHtml(text);
+      else card.innerHTML = `<span class="msg-label">మంత్రిక</span>${escapeHtml(text)}`;
+
+      images.forEach(src => {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "Attached image";
+        card.appendChild(img);
+      });
 
       wrap.appendChild(card);
-      if (role === "ai" && showActions) {
-        wrap.appendChild(buildActionBar(msgId, text));
-      }
+      if (role === "ai" && showActions) wrap.appendChild(buildActionBar(msgId));
 
       row.appendChild(wrap);
       list.appendChild(row);
@@ -778,36 +1001,27 @@
       const msgId = row.dataset.msgId;
       row.dataset.rawText = String(text);
       row.dataset.text = String(text).toLowerCase();
-
       const wrap = row.querySelector(".msg-wrap");
-      const card = wrap.querySelector(".msg-card");
-      card.innerHTML = isError
+      wrap.querySelector(".msg-card").innerHTML = isError
         ? `<span class="msg-label">మంత్రిక</span>${escapeHtml(text)}`
         : formatAiHtml(text);
-
       const oldBar = wrap.querySelector(".action-bar");
       if (oldBar) oldBar.remove();
       if (!isError) {
-        wrap.appendChild(buildActionBar(msgId, text));
+        wrap.appendChild(buildActionBar(msgId));
+        if (isAutoSpeakEnabled()) speakText(text);
       }
       row.scrollIntoView({ behavior: "smooth", block: "end" });
     }
 
-    function resetChat() {
-      document.getElementById("chatList").innerHTML = "";
-    }
-
+    function resetChat() { document.getElementById("chatList").innerHTML = ""; }
     function filterChats() {
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
       document.querySelectorAll("#chatList .msg-row").forEach(r => {
         r.style.display = !q || (r.dataset.text || "").includes(q) ? "flex" : "none";
       });
     }
-
-    function clearSearch() {
-      document.getElementById("searchInput").value = "";
-      filterChats();
-    }
+    function clearSearch() { document.getElementById("searchInput").value = ""; filterChats(); }
 
     async function sendPromptFrom(inputId, prefix) {
       const el = document.getElementById(inputId);
@@ -820,53 +1034,50 @@
 
     async function sendChat() {
       stopVoice();
+      closePlusMenu();
+      closeAllMoreMenus();
       const input = document.getElementById("composerInput");
-      const prompt = (input.value || "").trim();
-      if (!prompt) return;
+      const userText = (input.value || "").trim();
+      const atts = [...pendingAttachments];
+      if (!userText && !atts.length) return;
       input.value = "";
       finalTranscript = "";
+      pendingAttachments = [];
+      renderAttachmentStrip();
 
-      appendCard("user", prompt);
+      const fileNotes = atts.filter(a => !a.isImage && a.textSnippet).map(a => `\n[File: ${a.name}]\n${a.textSnippet}`).join("");
+      const displayUserText = userText || `Uploaded: ${atts.map(a => a.name).join(", ")}`;
+      const imgs = atts.filter(a => a.isImage && a.dataUrl).map(a => a.dataUrl);
+
+      appendCard("user", displayUserText, false, false, imgs);
       const pendingRow = appendCard("ai", "Sending...", false, false);
 
       const url = getWorkerUrl();
       const lang = getLang().startsWith("en") ? "en" : "te";
-
       try {
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt, lang })
+          body: JSON.stringify({ prompt: (userText || "Analyze the attached file.") + fileNotes, lang })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-        const reply = data.reply || "సమాధానం రాలేదు.";
-        updateAiRow(pendingRow, reply, false);
+        updateAiRow(pendingRow, data.reply || "సమాధానం రాలేదు.", false);
       } catch (err) {
         updateAiRow(pendingRow, `API కనెక్షన్ ఎర్రర్ (${err.message}). URL: ${url}`, true);
       }
     }
 
     function stopVoice() {
-      if (activeRec) {
-        try { activeRec.stop(); } catch (_) {}
-        activeRec = null;
-      }
+      if (activeRec) { try { activeRec.stop(); } catch (_) {} activeRec = null; }
       document.getElementById("micBtn").classList.remove("listening");
       updateMeta();
     }
 
     function toggleVoice() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        appendCard("ai", "ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ సపోర్ట్ లేదు. Google Chrome వాడండి.", false, false);
-        return;
-      }
-      if (activeRec) {
-        stopVoice();
-        return;
-      }
-
+      if (!SR) { appendCard("ai", "ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ సపోర్ట్ లేదు.", false, false); return; }
+      if (activeRec) { stopVoice(); return; }
       const rec = new SR();
       activeRec = rec;
       const lang = getLang();
@@ -874,14 +1085,11 @@
       rec.continuous = true;
       rec.interimResults = true;
       rec.maxAlternatives = 1;
-
       const input = document.getElementById("composerInput");
       finalTranscript = (input.value || "").trim();
       if (finalTranscript) finalTranscript += " ";
-
       document.getElementById("micBtn").classList.add("listening");
       updateMeta(`Listening (${lang})... మాట్లాడి ఆగాక Send నొక్కండి`);
-
       rec.onresult = (e) => {
         let interim = "";
         for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -892,7 +1100,6 @@
         input.value = (finalTranscript + interim).trim();
         triedFallback = false;
       };
-
       rec.onerror = (e) => {
         const err = e?.error || "unknown";
         stopVoice();
@@ -900,36 +1107,20 @@
           triedFallback = true;
           localStorage.setItem(LANG_KEY, "en-IN");
           updateMeta("te-IN failed → switched to en-IN");
-          appendCard("ai", "తెలుగు వాయిస్ సర్వీస్ అందుబాటులో లేనందున en-IN కి మార్చాను. మళ్ళీ 🎤 నొక్కండి.", false, false);
+          appendCard("ai", "తెలుగు వాయిస్ సర్వీస్ అందుబాటులో లేనందున en-IN కి మార్చాను.", false, false);
           return;
         }
-        appendCard("ai", `మైక్ ఎర్రర్ (${err}). మళ్ళీ 🎤 నొక్కి చూడండి.`, false, false);
+        appendCard("ai", `మైక్ ఎర్రర్ (${err}).`, false, false);
       };
-
-      rec.onend = () => {
-        activeRec = null;
-        document.getElementById("micBtn").classList.remove("listening");
-        updateMeta();
-      };
-
-      try { rec.start(); } catch (err) {
-        stopVoice();
-        appendCard("ai", `మైక్ ప్రారంభించలేకపోయాను: ${err.message}`, false, false);
-      }
+      rec.onend = () => { activeRec = null; document.getElementById("micBtn").classList.remove("listening"); updateMeta(); };
+      try { rec.start(); } catch (err) { stopVoice(); appendCard("ai", `మైక్ ప్రారంభించలేకపోయాను: ${err.message}`, false, false); }
     }
 
-    function saveNotebook() {
-      localStorage.setItem(NOTE_KEY, document.getElementById("notebookText").value);
-      showToast("నోట్‌బుక్ సేవ్ అయింది");
-    }
-
+    function saveNotebook() { localStorage.setItem(NOTE_KEY, document.getElementById("notebookText").value); showToast("నోట్‌బుక్ సేవ్ అయింది"); }
     function renderSchedules() {
       const arr = JSON.parse(localStorage.getItem(SCHED_KEY) || "[]");
-      document.getElementById("schedList").innerHTML = arr
-        .map(x => `<div class="msg-row ai"><div class="msg-wrap"><div class="msg-card">⏰ ${escapeHtml(x.title)} — ${escapeHtml(x.time)}</div></div></div>`)
-        .join("");
+      document.getElementById("schedList").innerHTML = arr.map(x => `<div class="msg-row ai"><div class="msg-wrap"><div class="msg-card">⏰ ${escapeHtml(x.title)} — ${escapeHtml(x.time)}</div></div></div>`).join("");
     }
-
     function addSchedule() {
       const title = (document.getElementById("schedTitle").value || "").trim();
       const time = (document.getElementById("schedTime").value || "").trim();
@@ -941,21 +1132,19 @@
       document.getElementById("schedTime").value = "";
       renderSchedules();
     }
-
     function clearLocalData() {
       localStorage.clear();
+      savedAssets = []; pendingAttachments = [];
+      renderAssets(); renderAttachmentStrip();
       document.getElementById("workerUrlInput").value = DEFAULT_WORKER;
-      resetChat();
-      renderSchedules();
-      updateMeta();
+      resetChat(); renderSchedules(); updateMeta(); updateAutoVoiceBtn();
       showToast("Local data cleared");
     }
 
     setTheme(localStorage.getItem(THEME_KEY) || "default");
     document.getElementById("workerUrlInput").value = getWorkerUrl();
     document.getElementById("notebookText").value = localStorage.getItem(NOTE_KEY) || "";
-    renderSchedules();
-    updateMeta();
+    renderSchedules(); updateMeta(); updateAutoVoiceBtn();
   </script>
 </body>
 </html>
