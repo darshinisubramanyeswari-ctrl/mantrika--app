@@ -1,119 +1,147 @@
-
-  <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="te">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mantrika (మంత్రిక)</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#FFD6E7" />
+  <meta name="theme-color" content="#0f1115" />
   <style>
     :root {
-      --pink: #ffd6e7;
-      --blue: #d6f0ff;
-      --white: #ffffff;
-      --ink: #1f2937;
-      --muted: #4b5563;
-      --card: rgba(255, 255, 255, 0.94);
-      --border: rgba(31, 41, 55, 0.12);
+      --bg: #0f1115;
+      --panel: #171a21;
+      --card: #1d212b;
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent-pink: #f472b6;
+      --accent-blue: #60a5fa;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
       min-height: 100vh;
-      background: linear-gradient(135deg, var(--pink), var(--white) 50%, var(--blue));
-      color: var(--ink);
-      padding: 16px 16px 128px;
+      background: radial-gradient(circle at top left, rgba(244, 114, 182, 0.12), transparent 35%),
+                  radial-gradient(circle at top right, rgba(96, 165, 250, 0.12), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      padding: 16px 16px 132px;
     }
     .app {
       max-width: 980px;
       margin: 0 auto;
-      background: var(--card);
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 24px;
       padding: 20px;
-      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
     }
-    .top { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 14px; }
-    h1 { margin: 0; font-size: 26px; }
-    .sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
-    .search-wrap { display: flex; gap: 8px; flex: 1 1 260px; max-width: 380px; }
-    input, select {
+    .top {
+      display: flex; gap: 12px; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; margin-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: 24px; font-weight: 700; }
+    .sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .search-wrap { display: flex; gap: 8px; flex: 1 1 260px; max-width: 390px; }
+    input, select, textarea {
       width: 100%;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
       font-size: 14px;
-      background: #fff;
-      color: var(--ink);
+      background: var(--card);
+      color: var(--text);
     }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
+    }
     .tab, button {
-      border: none;
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 14px;
       font-weight: 600;
       cursor: pointer;
-      color: #111827;
-      background: #eef2ff;
+      color: var(--text);
+      background: var(--card);
     }
-    .tab.active, .primary { background: linear-gradient(90deg, #ff9ec7, #7cc8ff); }
+    .tab.active, .primary {
+      background: linear-gradient(90deg, #db2777, #2563eb);
+      border-color: transparent;
+      color: #fff;
+    }
     .panel { display: none; }
     .panel.active { display: block; }
+    .menu-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .menu-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px; border-radius: 14px;
+      background: var(--card); border: 1px solid var(--border);
+      text-align: left; font-size: 14px;
+    }
     .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
     .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
     .box {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 16px;
-      background: #fff;
-      border: 1px solid var(--border);
-      position: relative;
-      overflow: hidden;
+      margin-top: 14px; padding: 14px; border-radius: 16px;
+      background: var(--card); border: 1px solid var(--border);
+      position: relative; overflow: hidden;
     }
-    canvas { width: 100%; border-radius: 14px; background: #fff; border: 1px solid var(--border); display: block; }
+    canvas {
+      width: 100%; border-radius: 14px; background: #111318;
+      border: 1px solid var(--border); display: block;
+    }
     .timer-overlay {
       position: absolute; inset: 14px; border-radius: 14px;
-      background: rgba(17, 24, 39, 0.72); color: #fff;
+      background: rgba(10, 12, 16, 0.82); color: #fff;
       display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(5px);
     }
     .timer-overlay.active { display: flex; }
     .timer-num { font-size: 42px; font-weight: 800; }
-    .bar-wrap { width: 70%; max-width: 320px; height: 10px; background: rgba(255,255,255,0.25); border-radius: 999px; overflow: hidden; }
-    .bar { height: 100%; width: 0%; background: linear-gradient(90deg, #ff9ec7, #7cc8ff); transition: width 0.25s linear; }
-    .log { max-height: 280px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
-    .msg { padding: 10px 12px; border-radius: 12px; background: #fdf2f8; font-size: 14px; }
-    .msg.ai { background: #eff6ff; }
+    .bar-wrap { width: 70%; max-width: 320px; height: 10px; background: rgba(255,255,255,0.16); border-radius: 999px; overflow: hidden; }
+    .bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-pink), var(--accent-blue)); transition: width 0.25s linear; }
+    .log { max-height: 290px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+    .msg { padding: 11px 13px; border-radius: 12px; background: #242936; font-size: 14px; }
+    .msg.ai { background: #182235; border: 1px solid rgba(96, 165, 250, 0.22); }
     .attach-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
     .chip {
-      position: relative; display: inline-flex; align-items: center; gap: 6px;
-      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 6px 10px; font-size: 12px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 6px 10px; font-size: 12px;
     }
     .chip img, .chip video { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; }
-    .chip button { padding: 2px 6px; border-radius: 999px; background: #fee2e2; color: #991b1b; }
+    .chip button { padding: 2px 7px; border-radius: 999px; background: #3f1d24; color: #fecdd3; }
     .composer-wrap {
       position: fixed; left: 0; right: 0; bottom: 0;
       padding: 10px 14px 14px;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
+      background: rgba(15, 17, 21, 0.92);
+      backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       z-index: 50;
     }
     .composer {
       max-width: 980px; margin: 0 auto;
       display: flex; align-items: center; gap: 8px;
-      background: #fff; border: 1px solid #cbd5e1; border-radius: 24px; padding: 6px 10px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 24px; padding: 6px 10px;
     }
     .icon-btn {
       width: 40px; height: 40px; border-radius: 999px; padding: 0;
       display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
-      background: #f1f5f9; flex: 0 0 auto;
+      background: #272c3a; flex: 0 0 auto;
     }
-    .icon-btn.listening { background: #fecdd3; }
-    .composer input[type="text"] { border: none; outline: none; padding: 8px 6px; font-size: 15px; background: transparent; }
-    .send-btn { padding: 9px 14px; border-radius: 999px; background: linear-gradient(90deg, #ff9ec7, #7cc8ff); flex: 0 0 auto; }
+    .icon-btn.listening { background: #881337; }
+    .composer input[type="text"] {
+      border: none; outline: none; padding: 8px 6px; font-size: 15px; background: transparent; color: var(--text);
+    }
+    .send-btn {
+      padding: 9px 15px; border-radius: 999px;
+      background: linear-gradient(90deg, #db2777, #2563eb); border: none; color: #fff; flex: 0 0 auto;
+    }
     .status { font-size: 13px; color: var(--muted); margin-top: 8px; }
   </style>
 </head>
@@ -122,12 +150,21 @@
     <div class="top">
       <div>
         <h1>Mantrika (మంత్రిక)</h1>
-        <p class="sub">Light Pink • White • Light Sky Blue Studio</p>
+        <p class="sub">Dark Studio • Prompts, Media & Notebooks</p>
       </div>
       <div class="search-wrap">
-        <input id="searchInput" type="search" placeholder="Library / History search..." oninput="renderHistory()" />
+        <input id="searchInput" type="search" placeholder="Search chats, images, notebooks..." oninput="renderHistory()" />
         <button onclick="clearSearch()">Clear</button>
       </div>
+    </div>
+
+    <div class="menu-list">
+      <button class="menu-item" onclick="switchTab('library')">🗂️ Library</button>
+      <button class="menu-item" onclick="switchTab('image')">🖼️ Images</button>
+      <button class="menu-item" onclick="switchTab('video')">🎬 Videos</button>
+      <button class="menu-item" onclick="switchTab('notebooks')">📓 Notebooks</button>
+      <button class="menu-item" onclick="switchTab('scheduled')">⏰ Scheduled</button>
+      <button class="menu-item" onclick="switchTab('customise')">⚙️ Customise</button>
     </div>
 
     <div class="tabs">
@@ -135,6 +172,9 @@
       <button class="tab" data-tab="image" onclick="switchTab('image')">Images</button>
       <button class="tab" data-tab="video" onclick="switchTab('video')">Videos</button>
       <button class="tab" data-tab="library" onclick="switchTab('library')">Library</button>
+      <button class="tab" data-tab="notebooks" onclick="switchTab('notebooks')">Notebooks</button>
+      <button class="tab" data-tab="scheduled" onclick="switchTab('scheduled')">Scheduled</button>
+      <button class="tab" data-tab="customise" onclick="switchTab('customise')">Customise</button>
     </div>
 
     <section id="panel-chat" class="panel active">
@@ -145,7 +185,7 @@
       <div class="grid3">
         <select id="imgStyle">
           <option value="village">3D Village Scene</option>
-          <option value="pastel">Dreamy Pastel Card</option>
+          <option value="devotional">Devotional Dark Glow</option>
           <option value="thumbnail">YouTube Thumbnail</option>
         </select>
         <select id="imgRatio">
@@ -184,11 +224,45 @@
     </section>
 
     <section id="panel-library" class="panel">
-      <div id="historyList" class="log"></div>
+      <div class="box"><div id="historyList" class="log"></div></div>
+    </section>
+
+    <section id="panel-notebooks" class="panel">
+      <div class="box">
+        <textarea id="notebookText" rows="5" placeholder="Story drafts, scripts, subtitles..."></textarea>
+        <div class="row">
+          <button class="primary" onclick="saveNotebook()">Save Note</button>
+        </div>
+        <div id="notebookList" class="log" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <section id="panel-scheduled" class="panel">
+      <div class="box">
+        <div class="row">
+          <input id="schedTitle" type="text" placeholder="Upload / task title (e.g. 8:00 AM Kids Video)" />
+          <input id="schedTime" type="datetime-local" />
+          <button class="primary" onclick="addSchedule()">Add</button>
+        </div>
+        <div id="schedList" class="log" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <section id="panel-customise" class="panel">
+      <div class="box">
+        <label class="sub">Accent Color</label>
+        <div class="row">
+          <button onclick="setAccent('#f472b6', '#60a5fa')">Pink + Sky Blue</button>
+          <button onclick="setAccent('#fbbf24', '#f97316')">Gold + Amber</button>
+          <button onclick="setAccent('#34d399', '#38bdf8')">Emerald + Cyan</button>
+        </div>
+        <div class="row" style="margin-top:14px;">
+          <button onclick="clearAllLocal()">Clear Local Data</button>
+        </div>
+      </div>
     </section>
   </div>
 
-  <!-- Gemini-style Fixed Composer Bar -->
   <div class="composer-wrap">
     <div style="max-width:980px;margin:0 auto;">
       <div id="attachStrip" class="attach-strip"></div>
@@ -203,25 +277,40 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "mantrika_items_v3";
-    let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    let attachments = [];
-    let currentTab = "chat";
+    const KEY_ITEMS = "mantrika_dark_items_v1";
+    const KEY_NOTES = "mantrika_dark_notes_v1";
+    const KEY_SCHED = "mantrika_dark_sched_v1";
+
+    let items = JSON.parse(localStorage.getItem(KEY_ITEMS) || "[]");
+    let notes = JSON.parse(localStorage.getItem(KEY_NOTES) || "[]");
+    let scheds = JSON.parse(localStorage.getItem(KEY_SCHED) || "[]");
+    let attachments = [], currentTab = "chat";
     let timerInterval = null, animId = null, frame = 0, recorder = null, chunks = [], activeRec = null;
 
-    function saveStore() { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
+    function saveAll() {
+      localStorage.setItem(KEY_ITEMS, JSON.stringify(items));
+      localStorage.setItem(KEY_NOTES, JSON.stringify(notes));
+      localStorage.setItem(KEY_SCHED, JSON.stringify(scheds));
+    }
+
     function switchTab(name) {
       currentTab = name;
       document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.getElementById("panel-" + name).classList.add("active");
       if (name === "library") renderHistory();
+      if (name === "notebooks") renderNotes();
+      if (name === "scheduled") renderScheds();
+    }
+
+    function setAccent(p, b) {
+      document.documentElement.style.setProperty("--accent-pink", p);
+      document.documentElement.style.setProperty("--accent-blue", b);
     }
 
     function handleFiles(fileList) {
       for (const file of fileList) {
-        const url = URL.createObjectURL(file);
-        attachments.push({ name: file.name, type: file.type, url });
+        attachments.push({ name: file.name, type: file.type, url: URL.createObjectURL(file) });
       }
       renderAttachments();
       document.getElementById("mediaInput").value = "";
@@ -271,13 +360,11 @@
       ).join("");
 
       log.innerHTML += `<div class="msg"><strong>మీరు:</strong> ${escapeHtml(text || "(Media attached)")}${previews}</div>`;
-      const reply = names
-        ? `అటాచ్ చేసిన ఫైల్స్ (${escapeHtml(names)}) తో "${escapeHtml(text || "scene")}" కోసం స్టోరీబోర్డ్/ప్రివ్యూ సిద్ధం.`
-        : `"${escapeHtml(text)}" కోసం Hook → Action → Moral స్టోరీబోర్డ్ సిద్ధం.`;
+      const reply = `Local studio note saved for "${escapeHtml(text || names)}". Connect a backend API for live Q&A.`;
       log.innerHTML += `<div class="msg ai"><strong>మంత్రిక:</strong> ${reply}</div>`;
 
       items.unshift({ type: currentTab, text: text || names, time: new Date().toLocaleString() });
-      saveStore();
+      saveAll();
 
       if (currentTab === "image") generateImageWithTimer();
       if (currentTab === "video") startVideoAnim();
@@ -308,84 +395,4 @@
     function cancelImageTimer() {
       if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
       document.getElementById("timerOverlay").classList.remove("active");
-      document.getElementById("genImgBtn").disabled = false;
-    }
-
-    function drawImage() {
-      const canvas = document.getElementById("imgCanvas");
-      const ratio = document.getElementById("imgRatio").value;
-      canvas.width = ratio === "9:16" ? 450 : 800;
-      canvas.height = ratio === "9:16" ? 800 : 450;
-      const ctx = canvas.getContext("2d");
-      const style = document.getElementById("imgStyle").value;
-      const last = (items.find(x => x.text) || {}).text || "Mantrika Scene";
-
-      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, "#FFD6E7"); grad.addColorStop(0.5, "#FFFFFF"); grad.addColorStop(1, "#D6F0FF");
-      ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = style === "village" ? "#fde68a" : "#fbcfe8";
-      ctx.beginPath(); ctx.arc(canvas.width * 0.78, canvas.height * 0.25, 65, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#1f2937"; ctx.font = "bold 28px system-ui"; ctx.fillText("Mantrika • " + style, 32, 60);
-      ctx.font = "20px system-ui"; wrapText(ctx, last, 32, 115, canvas.width - 64, 30);
-    }
-
-    function clearSearch() { document.getElementById("searchInput").value = ""; renderHistory(); }
-    function renderHistory() {
-      const q = (document.getElementById("searchInput").value || "").toLowerCase();
-      const list = document.getElementById("historyList");
-      const filtered = items.filter(x => x.text.toLowerCase().includes(q));
-      list.innerHTML = filtered.length
-        ? filtered.map(x => `<div class="msg ai"><strong>[${x.type}]</strong> ${escapeHtml(x.text)}<div class="sub">${x.time}</div></div>`).join("")
-        : `<div class="msg">ఫలితాలు లేవు.</div>`;
-    }
-
-    function drawVideoFrame() {
-      const canvas = document.getElementById("vidCanvas"), ctx = canvas.getContext("2d");
-      const last = (items.find(x => x.text) || {}).text || "Mantrika Motion Scene";
-      frame += 1;
-      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, "#FFD6E7"); grad.addColorStop(0.5, "#FFFFFF"); grad.addColorStop(1, "#D6F0FF");
-      ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      const x = ((frame * 4) % (canvas.width + 160)) - 80;
-      const y = canvas.height * 0.58 + Math.sin(frame * 0.08) * 28;
-      ctx.fillStyle = "#f472b6"; ctx.beginPath(); ctx.arc(x, y, 42, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#1f2937"; ctx.font = "bold 26px system-ui"; ctx.fillText("Mantrika Video Preview", 32, 56);
-      ctx.font = "19px system-ui"; ctx.fillText(last.slice(0, 72), 32, 96);
-    }
-
-    function startVideoAnim() { if (animId) return; const loop = () => { drawVideoFrame(); animId = requestAnimationFrame(loop); }; loop(); document.getElementById("vidStatus").textContent = "Playing..."; }
-    function stopVideoAnim() { if (animId) { cancelAnimationFrame(animId); animId = null; } document.getElementById("vidStatus").textContent = "Paused"; }
-
-    function toggleRecord() {
-      const canvas = document.getElementById("vidCanvas"), btn = document.getElementById("recBtn");
-      if (!recorder || recorder.state === "inactive") {
-        if (!canvas.captureStream || typeof MediaRecorder === "undefined") return alert("WebM రికార్డింగ్ సపోర్ట్ లేదు.");
-        chunks = []; recorder = new MediaRecorder(canvas.captureStream(30));
-        recorder.ondataavailable = e => chunks.push(e.data);
-        recorder.onstop = () => {
-          const url = URL.createObjectURL(new Blob(chunks, { type: "video/webm" }));
-          const a = document.createElement("a"); a.href = url; a.download = "mantrika-video.webm"; a.click();
-          document.getElementById("vidStatus").textContent = "Saved WebM";
-        };
-        startVideoAnim(); recorder.start(); btn.textContent = "Stop & Save WebM"; document.getElementById("vidStatus").textContent = "Recording...";
-      } else { recorder.stop(); btn.textContent = "Record WebM"; }
-    }
-
-    function downloadCanvas(id, filename) {
-      const a = document.createElement("a"); a.download = filename;
-      a.href = document.getElementById(id).toDataURL("image/png"); a.click();
-    }
-    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-      const words = text.split(" "); let line = "";
-      for (const w of words) {
-        const test = line + w + " ";
-        if (ctx.measureText(test).width > maxWidth && line) { ctx.fillText(line, x, y); line = w + " "; y += lineHeight; }
-        else line = test;
-      }
-      ctx.fillText(line, x, y);
-    }
-    function escapeHtml(s) { return s.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
-    drawImage(); drawVideoFrame();
-  </script>
-</body>
-</html>
+      document.getElementById("gen
