@@ -3,109 +3,560 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mantrika AI</title>
+  <title>Mantrika (మంత్రిక)</title>
   <style>
-    body { margin: 0; font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #1e293b; border-bottom: 1px solid #334155; gap: 8px; flex-wrap: wrap; }
-    main { flex: 1; display: flex; flex-direction: column; max-width: 900px; width: 100%; margin: 0 auto; padding: 12px; gap: 10px; overflow: hidden; }
-    #apiBox { display: none; gap: 8px; background: #1e293b; padding: 10px; border-radius: 8px; border: 1px solid #334155; }
-    #apiBox.open { display: flex; }
-    #chat { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #1e293b; padding: 14px; border-radius: 10px; border: 1px solid #334155; }
-    .msg { padding: 10px 12px; border-radius: 8px; background: #0f172a; border: 1px solid #334155; white-space: pre-wrap; line-height: 1.5; }
-    .msg.ai { border-color: #38bdf8; }
-    .row { display: flex; gap: 8px; }
-    input, select, button { padding: 9px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 14px; }
-    input { flex: 1; }
-    button { cursor: pointer; background: #38bdf8; color: #0f172a; font-weight: 600; border: none; }
-    button.ghost { background: #334155; color: #f8fafc; }
+    :root {
+      --bg-frame: #131126;
+      --sidebar-bg: #1b1836;
+      --sidebar-active: linear-gradient(90deg, #3b356b, #5b4b8a);
+      --canvas-bg: #f6f4fc;
+      --card-bg: #ffffff;
+      --pastel-banner: linear-gradient(135deg, #ffe3f1 0%, #e7efff 55%, #fff5db 100%);
+      --user-bubble: #ffe9f2;
+      --ai-bubble: #eef5ff;
+      --text-dark: #1f2033;
+      --text-muted: #5a5d7a;
+      --text-light: #f4f3ff;
+      --accent: linear-gradient(135deg, #ff7eb3, #7aa2ff);
+      --border: #e3dff2;
+    }
+
+    body.berry-theme {
+      --pastel-banner: linear-gradient(135deg, #ffd6e7 0%, #dceeff 100%);
+      --user-bubble: #ffe0ec;
+      --ai-bubble: #e3f2ff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg-frame);
+      color: var(--text-dark);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    aside {
+      width: 245px;
+      background: var(--sidebar-bg);
+      color: var(--text-light);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .brand {
+      padding: 6px 10px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 8px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #b7b3d9;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: #dcd8f5;
+      border: none;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.07); }
+    .nav-btn.active {
+      background: var(--sidebar-active);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Main Canvas */
+    main {
+      flex: 1;
+      background: var(--canvas-bg);
+      padding: 20px 24px 105px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      background: var(--card-bg);
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+    .search-bar input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      background: transparent;
+      color: var(--text-dark);
+    }
+    .btn-soft {
+      border: 1px solid var(--border);
+      background: #f2effa;
+      color: var(--text-dark);
+      padding: 8px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .hero-banner {
+      background: var(--pastel-banner);
+      border-radius: 24px;
+      padding: 26px 24px;
+      text-align: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 8px 24px rgba(48, 36, 98, 0.06);
+    }
+    .hero-banner h2 {
+      margin: 0;
+      font-size: 34px;
+      background: linear-gradient(90deg, #ff5ca8, #6c8cff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-banner .meta {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .panel { display: none; flex-direction: column; gap: 12px; }
+    .panel.active { display: flex; }
+
+    .msg-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 14px 18px;
+      border: 1px solid var(--border);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    .msg-card.user { background: var(--user-bubble); }
+    .msg-card.ai { background: var(--ai-bubble); }
+    .msg-card ul { margin: 8px 0 0 20px; padding: 0; }
+    .msg-card li { margin-bottom: 5px; }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card h3 { margin: 0; font-size: 17px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input[type="text"], input[type="url"], textarea, select {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-dark);
+      font-size: 14px;
+      flex: 1;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Bottom Composer */
+    .composer-wrap {
+      position: fixed;
+      left: 245px;
+      right: 0;
+      bottom: 0;
+      padding: 12px 24px 18px;
+      background: linear-gradient(180deg, rgba(246,244,252,0) 0%, var(--canvas-bg) 35%);
+    }
+    .composer {
+      max-width: 980px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1.5px solid #d6d0ec;
+      border-radius: 999px;
+      padding: 8px 10px 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(31, 32, 51, 0.1);
+    }
+    .composer input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      background: transparent;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #f5f2fc;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    @media (max-width: 780px) {
+      aside { width: 190px; }
+      .composer-wrap { left: 190px; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <strong>Mantrika AI</strong>
-    <div class="row">
-      <select id="lang">
-        <option value="te">తెలుగు</option>
-        <option value="en">English</option>
-      </select>
-      <button class="ghost" onclick="toggleApi()">Customise &amp; API</button>
+  <aside>
+    <div class="brand">
+      <h1>Mantrika (మంత్రిక)</h1>
+      <p>Dark Frame • Pastel Studio</p>
     </div>
-  </header>
+    <button class="nav-btn active" data-tab="chat" onclick="switchTab('chat', this)">💬 Chat</button>
+    <button class="nav-btn" data-tab="images" onclick="switchTab('images', this)">🖼️ Images</button>
+    <button class="nav-btn" data-tab="videos" onclick="switchTab('videos', this)">🎬 Videos</button>
+    <button class="nav-btn" data-tab="assets" onclick="switchTab('assets', this)">🧩 Assets</button>
+    <button class="nav-btn" data-tab="library" onclick="switchTab('library', this)">📁 Library</button>
+    <button class="nav-btn" data-tab="notebooks" onclick="switchTab('notebooks', this)">📓 Notebooks</button>
+    <button class="nav-btn" data-tab="scheduled" onclick="switchTab('scheduled', this)">⏰ Scheduled</button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings', this)">⚙️ Customise &amp; API</button>
+  </aside>
 
   <main>
-    <div id="apiBox">
-      <input id="apiInput" type="url" placeholder="https://mantrika-api.darshinisubramanyeswari.workers.dev" />
-      <button onclick="saveUrl()">Save</button>
+    <div class="search-bar">
+      <input id="searchInput" type="text" placeholder="Search chats, assets, notebooks..." oninput="filterChats()" />
+      <button class="btn-soft" onclick="clearSearch()">Clear</button>
     </div>
 
-    <div id="chat"></div>
+    <section class="hero-banner">
+      <h2>Welcome to Mantrika AI</h2>
+      <div class="meta" id="statusMeta">Mic ready • te-IN • API Connected</div>
+    </section>
 
-    <div class="row">
-      <input id="promptInput" type="text" placeholder="మెసేజ్ రాయండి..." onkeydown="if(event.key==='Enter') sendMsg()" />
-      <button onclick="sendMsg()">Send</button>
-    </div>
+    <!-- Chat -->
+    <section id="panel-chat" class="panel active">
+      <div id="chatList"></div>
+    </section>
+
+    <!-- Images -->
+    <section id="panel-images" class="panel">
+      <div class="card">
+        <h3>Image Prompt Studio</h3>
+        <div class="row">
+          <input id="imgPrompt" type="text" placeholder="Describe image (e.g., South Indian village festival 3D)..." />
+          <button class="btn-primary" onclick="sendPromptFrom('imgPrompt', 'Image prompt: ')">Generate Prompt</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Videos -->
+    <section id="panel-videos" class="panel">
+      <div class="card">
+        <h3>Video Script &amp; Scene Studio</h3>
+        <div class="row">
+          <input id="vidPrompt" type="text" placeholder="Describe video scene or story..." />
+          <button class="btn-primary" onclick="sendPromptFrom('vidPrompt', 'Video script & scenes: ')">Create Script</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Assets -->
+    <section id="panel-assets" class="panel">
+      <div class="card">
+        <h3>Saved Assets</h3>
+        <div id="assetsList" class="meta">No assets saved yet.</div>
+      </div>
+    </section>
+
+    <!-- Library -->
+    <section id="panel-library" class="panel">
+      <div class="card">
+        <h3>Content Library</h3>
+        <div id="libraryList" class="meta">Chats and prompts are stored locally in this browser.</div>
+      </div>
+    </section>
+
+    <!-- Notebooks -->
+    <section id="panel-notebooks" class="panel">
+      <div class="card">
+        <h3>Notebooks</h3>
+        <textarea id="notebookText" rows="5" placeholder="Write scripts, notes, or SEO ideas..."></textarea>
+        <div class="row">
+          <button class="btn-primary" onclick="saveNotebook()">Save Note</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scheduled -->
+    <section id="panel-scheduled" class="panel">
+      <div class="card">
+        <h3>Scheduled Uploads</h3>
+        <div class="row">
+          <input id="schedTitle" type="text" placeholder="Video title..." />
+          <input id="schedTime" type="text" placeholder="e.g., 8:00 AM" />
+          <button class="btn-primary" onclick="addSchedule()">Add</button>
+        </div>
+        <div id="schedList"></div>
+      </div>
+    </section>
+
+    <!-- Customise & API -->
+    <section id="panel-settings" class="panel">
+      <div class="card">
+        <h3>Mic Language</h3>
+        <div class="row">
+          <button class="btn-soft" onclick="setLang('te-IN')">తెలుగు (te-IN)</button>
+          <button class="btn-soft" onclick="setLang('en-IN')">English (en-IN)</button>
+        </div>
+
+        <h3>Backend Worker URL (for real AI chat/image/video)</h3>
+        <div class="row">
+          <input id="workerUrlInput" type="url" />
+          <button class="btn-primary" onclick="saveWorkerUrl()">Save URL</button>
+        </div>
+
+        <h3>Frame Palette Presets</h3>
+        <div class="row">
+          <button class="btn-soft" onclick="setTheme('default')">Dusk Pink + Sky Blue</button>
+          <button class="btn-soft" onclick="setTheme('berry')">Berry Rose + Ice Blue</button>
+        </div>
+
+        <div class="row">
+          <button class="btn-soft" onclick="clearLocalData()">Clear Local Data</button>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <div class="composer-wrap">
+    <div class="composer">
+      <button class="icon-btn" title="New Chat" onclick="resetChat()">+</button>
+      <input id="composerInput" type="text" placeholder="Ask Mantrika, describe image/video..." onkeydown="if(event.key==='Enter') sendChat()" />
+      <button class="icon-btn" title="Voice Input" onclick="startVoice()">🎤</button>
+      <button class="btn-primary" onclick="sendChat()">Send</button>
+    </div>
+  </div>
 
   <script>
     const DEFAULT_WORKER = "https://mantrika-api.darshinisubramanyeswari.workers.dev";
-    const KEY = "mantrika_worker_url";
+    const URL_KEY = "mantrika_worker_url";
+    const LANG_KEY = "mantrika_lang";
+    const THEME_KEY = "mantrika_theme";
+    const NOTE_KEY = "mantrika_note";
+    const SCHED_KEY = "mantrika_sched";
 
     function getWorkerUrl() {
-      const saved = (localStorage.getItem(KEY) || "").trim().replace(/\/+$/, "");
+      const saved = (localStorage.getItem(URL_KEY) || "").trim().replace(/\/+$/, "");
       if (!saved || saved.includes("github.io")) return DEFAULT_WORKER;
       return saved;
     }
 
-    document.getElementById("apiInput").value = getWorkerUrl();
-
-    function toggleApi() {
-      document.getElementById("apiBox").classList.toggle("open");
+    function getLang() {
+      return localStorage.getItem(LANG_KEY) || "te-IN";
     }
 
-    function saveUrl() {
-      const raw = (document.getElementById("apiInput").value || "").trim().replace(/\/+$/, "");
+    function updateMeta() {
+      document.getElementById("statusMeta").textContent =
+        `Mic ready • ${getLang()} • API Connected`;
+    }
+
+    function setLang(lang) {
+      localStorage.setItem(LANG_KEY, lang);
+      updateMeta();
+    }
+
+    function setTheme(theme) {
+      localStorage.setItem(THEME_KEY, theme);
+      document.body.classList.toggle("berry-theme", theme === "berry");
+    }
+
+    function saveWorkerUrl() {
+      const raw = (document.getElementById("workerUrlInput").value || "").trim().replace(/\/+$/, "");
       const clean = (!raw || raw.includes("github.io")) ? DEFAULT_WORKER : raw;
-      localStorage.setItem(KEY, clean);
-      document.getElementById("apiInput").value = clean;
-      addMsg("ai", "Worker URL సేవ్ అయింది: " + clean);
+      localStorage.setItem(URL_KEY, clean);
+      document.getElementById("workerUrlInput").value = clean;
+      appendCard("ai", `Worker URL సేవ్ అయింది: ${clean}`);
     }
 
-    function addMsg(role, text) {
-      const box = document.getElementById("chat");
-      const div = document.createElement("div");
-      div.className = "msg " + (role === "ai" ? "ai" : "");
-      div.textContent = (role === "ai" ? "మంత్రిక: " : "మీరు: ") + text;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-      return div;
+    function switchTab(tab, btn) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      const target = document.getElementById("panel-" + tab);
+      if (target) target.classList.add("active");
+      if (tab === "chat") {
+        document.querySelector(".composer-wrap").style.display = "block";
+      } else {
+        document.querySelector(".composer-wrap").style.display = "none";
+      }
     }
 
-    async function sendMsg() {
-      const input = document.getElementById("promptInput");
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function formatAiText(raw) {
+      const clean = escapeHtml(raw)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n\* /g, "\n• ")
+        .replace(/\n/g, "<br>");
+      return `<strong>మంత్రిక:</strong><br>${clean}`;
+    }
+
+    function appendCard(role, text, isHtml = false) {
+      const list = document.getElementById("chatList");
+      const card = document.createElement("div");
+      card.className = `msg-card ${role}`;
+      card.dataset.text = text.toLowerCase();
+      if (isHtml) {
+        card.innerHTML = text;
+      } else {
+        card.innerHTML = `<strong>${role === "user" ? "మీరు" : "మంత్రిక"}:</strong> ${escapeHtml(text)}`;
+      }
+      list.appendChild(card);
+      card.scrollIntoView({ behavior: "smooth", block: "end" });
+      return card;
+    }
+
+    function resetChat() {
+      document.getElementById("chatList").innerHTML = "";
+    }
+
+    function filterChats() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      document.querySelectorAll("#chatList .msg-card").forEach(c => {
+        c.style.display = !q || (c.dataset.text || "").includes(q) ? "block" : "none";
+      });
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      filterChats();
+    }
+
+    async function sendPromptFrom(inputId, prefix) {
+      const el = document.getElementById(inputId);
+      const val = (el.value || "").trim();
+      if (!val) return;
+      switchTab("chat", document.querySelector('.nav-btn[data-tab="chat"]'));
+      document.getElementById("composerInput").value = prefix + val;
+      await sendChat();
+    }
+
+    async function sendChat() {
+      const input = document.getElementById("composerInput");
       const prompt = (input.value || "").trim();
       if (!prompt) return;
       input.value = "";
 
-      addMsg("user", prompt);
-      const pending = addMsg("ai", "Sending...");
+      appendCard("user", prompt);
+      const pending = appendCard("ai", "Sending...");
 
       const url = getWorkerUrl();
+      const lang = getLang().startsWith("en") ? "en" : "te";
+
       try {
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            prompt,
-            lang: document.getElementById("lang").value
-          })
+          body: JSON.stringify({ prompt, lang })
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
-        pending.textContent = "మంత్రిక: " + (data.reply || "సమాధానం రాలేదు.");
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        const reply = data.reply || "సమాధానం రాలేదు.";
+        pending.dataset.text = reply.toLowerCase();
+        pending.innerHTML = formatAiText(reply);
       } catch (err) {
-        pending.textContent = "ఎర్రర్: " + err.message + " (URL: " + url + ")";
+        pending.innerHTML = `<strong>మంత్రిక:</strong> API కనెక్షన్ ఎర్రర్ (${escapeHtml(err.message)}). URL: ${escapeHtml(url)}`;
       }
     }
+
+    function startVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        appendCard("ai", "ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ సపోర్ట్ లేదు.");
+        return;
+      }
+      const rec = new SR();
+      rec.lang = getLang();
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById("composerInput").value = transcript;
+        sendChat();
+      };
+      rec.start();
+    }
+
+    function saveNotebook() {
+      localStorage.setItem(NOTE_KEY, document.getElementById("notebookText").value);
+      appendCard("ai", "నోట్‌బుక్ సేవ్ అయింది.");
+    }
+
+    function renderSchedules() {
+      const arr = JSON.parse(localStorage.getItem(SCHED_KEY) || "[]");
+      document.getElementById("schedList").innerHTML = arr
+        .map(x => `<div class="msg-card">⏰ ${escapeHtml(x.title)} — ${escapeHtml(x.time)}</div>`)
+        .join("");
+    }
+
+    function addSchedule() {
+      const title = (document.getElementById("schedTitle").value || "").trim();
+      const time = (document.getElementById("schedTime").value || "").trim();
+      if (!title) return;
+      const arr = JSON.parse(localStorage.getItem(SCHED_KEY) || "[]");
+      arr.push({ title, time: time || "8:00 AM" });
+      localStorage.setItem(SCHED_KEY, JSON.stringify(arr));
+      document.getElementById("schedTitle").value = "";
+      document.getElementById("schedTime").value = "";
+      renderSchedules();
+    }
+
+    function clearLocalData() {
+      localStorage.clear();
+      document.getElementById("workerUrlInput").value = DEFAULT_WORKER;
+      resetChat();
+      renderSchedules();
+      updateMeta();
+    }
+
+    // Init
+    setTheme(localStorage.getItem(THEME_KEY) || "default");
+    document.getElementById("workerUrlInput").value = getWorkerUrl();
+    document.getElementById("notebookText").value = localStorage.getItem(NOTE_KEY) || "";
+    renderSchedules();
+    updateMeta();
   </script>
 </body>
 </html>
