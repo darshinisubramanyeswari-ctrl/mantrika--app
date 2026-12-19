@@ -232,7 +232,6 @@
       display: block;
     }
 
-    /* Gemini-style compact icon action row */
     .action-bar {
       display: flex;
       align-items: center;
@@ -536,7 +535,7 @@
 
     <section class="hero-banner">
       <h2>Welcome to Mantrika AI</h2>
-      <div class="meta" id="statusMeta">Mic ready • te-IN • Reply: Telugu • API Connected</div>
+      <div class="meta" id="statusMeta">Mic: te-IN • Reply: Auto • API Connected</div>
     </section>
 
     <section id="panel-chat" class="panel active">
@@ -604,6 +603,7 @@
         <h3>Languages (Answer • Mic • Voice Reader)</h3>
         <div class="row">
           <select id="settingsReplyLang" onchange="setReplyLang(this.value)">
+            <option value="auto">Answer: Auto (Match Input)</option>
             <option value="te">Answer: తెలుగు (Telugu)</option>
             <option value="en">Answer: English</option>
             <option value="hi">Answer: हिन्दी (Hindi)</option>
@@ -682,6 +682,7 @@
 
   <script>
     const DEFAULT_WORKER = "https://mantrika-api.darshinisubramanyeswari.workers.dev";
+    const MODEL_VERSION = "gemini-3.5-flash-lite";
     const URL_KEY = "mantrika_worker_url";
     const MIC_LANG_KEY = "mantrika_lang";
     const REPLY_LANG_KEY = "mantrika_reply_lang";
@@ -694,6 +695,7 @@
     const AUTO_VOICE_KEY = "mantrika_auto_voice";
 
     const REPLY_LANGUAGES = [
+      { code: "auto", label: "Auto (Match Input)", speech: "te-IN" },
       { code: "te", label: "తెలుగు (Telugu)", speech: "te-IN" },
       { code: "en", label: "English", speech: "en-IN" },
       { code: "hi", label: "हिन्दी (Hindi)", speech: "hi-IN" },
@@ -758,8 +760,20 @@
       return saved;
     }
     function getMicLang() { return localStorage.getItem(MIC_LANG_KEY) || "te-IN"; }
-    function getReplyLang() { return localStorage.getItem(REPLY_LANG_KEY) || "te"; }
+    function getReplyLang() { return localStorage.getItem(REPLY_LANG_KEY) || "auto"; }
     function getSpeakLang() { return localStorage.getItem(SPEAK_LANG_KEY) || "auto"; }
+
+    function detectInputLang(text) {
+      const s = String(text || "");
+      if (/[\u0C00-\u0C7F]/.test(s)) return "te";
+      if (/[\u0900-\u097F]/.test(s)) return "hi";
+      if (/[\u0B80-\u0BFF]/.test(s)) return "ta";
+      if (/[\u0C80-\u0CFF]/.test(s)) return "kn";
+      if (/[\u0D00-\u0D7F]/.test(s)) return "ml";
+      const latin = (s.match(/[A-Za-z]/g) || []).length;
+      if (latin >= 2) return "en";
+      return getMicLang().startsWith("en") ? "en" : "te";
+    }
 
     function syncLanguageSelects() {
       const r = document.getElementById("settingsReplyLang");
@@ -869,7 +883,8 @@
       if (!clean) return;
       if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); showToast("చదవడం ఆగింది"); return; }
 
-      const replyObj = REPLY_LANGUAGES.find(x => x.code === getReplyLang()) || REPLY_LANGUAGES[0];
+      const detected = detectInputLang(clean);
+      const replyObj = REPLY_LANGUAGES.find(x => x.code === (getReplyLang() === "auto" ? detected : getReplyLang())) || REPLY_LANGUAGES[1];
       const prefLang = overrideLang || (getSpeakLang() === "auto" ? replyObj.speech : getSpeakLang());
 
       const utter = new SpeechSynthesisUtterance(clean);
@@ -937,7 +952,6 @@
       const copyBtn = makeIcon("📋", "Copy", "", () => copyText(getCurrentAiText(msgId)));
       const shareBtn = makeIcon("📤", "Share", "", () => shareText(getCurrentAiText(msgId)));
 
-      /* ⋯ More popup */
       const moreWrap = document.createElement("div");
       moreWrap.className = "pop-wrap";
       const moreMenu = document.createElement("div");
@@ -962,7 +976,6 @@
       });
       moreWrap.append(moreBtn, moreMenu);
 
-      /* 🌐 Languages popup right next to ⋯ */
       const langWrap = document.createElement("div");
       langWrap.className = "pop-wrap";
       const langMenu = document.createElement("div");
@@ -978,10 +991,7 @@
         item.type = "button";
         item.className = "pop-item";
         item.textContent = (getReplyLang() === lang.code ? "✓ " : "") + lang.label;
-        item.onclick = () => {
-          setReplyLang(lang.code);
-          closeAllPopups();
-        };
+        item.onclick = () => { setReplyLang(lang.code); closeAllPopups(); };
         langMenu.appendChild(item);
       });
 
@@ -999,10 +1009,7 @@
         item.type = "button";
         item.className = "pop-item";
         item.textContent = (getMicLang() === m.code ? "✓ " : "") + m.label;
-        item.onclick = () => {
-          setMicLang(m.code);
-          closeAllPopups();
-        };
+        item.onclick = () => { setMicLang(m.code); closeAllPopups(); };
         langMenu.appendChild(item);
       });
 
@@ -1181,13 +1188,16 @@
       appendCard("user", displayUserText, false, false, imgs);
       const pendingRow = appendCard("ai", "Sending...", false, false);
 
+      const fullPrompt = (userText || "Analyze the attached file.") + fileNotes;
+      const prefReply = getReplyLang();
+      const lang = prefReply === "auto" ? detectInputLang(userText || fileNotes) : prefReply;
+
       const url = getWorkerUrl();
-      const lang = getReplyLang();
       try {
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt: (userText || "Analyze the attached file.") + fileNotes, lang })
+          body: JSON.stringify({ prompt: fullPrompt, lang, model: MODEL_VERSION })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
