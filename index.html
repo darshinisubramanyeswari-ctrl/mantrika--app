@@ -46,14 +46,29 @@
       flex-direction: column;
       gap: 6px;
       flex-shrink: 0;
+      z-index: 1200;
     }
     .brand {
       padding: 6px 10px 16px;
       border-bottom: 1px solid rgba(255,255,255,0.08);
       margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
     .brand h1 { margin: 0; font-size: 20px; font-weight: 700; }
     .brand p { margin: 4px 0 0; font-size: 12px; color: #b7b3d9; }
+    .close-drawer-btn {
+      display: none;
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
     .nav-btn {
       width: 100%;
       text-align: left;
@@ -71,26 +86,57 @@
     .nav-btn:hover { background: rgba(255,255,255,0.07); }
     .nav-btn.active { background: var(--sidebar-active); color: #ffffff; font-weight: 600; }
 
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(19, 17, 38, 0.55);
+      z-index: 1100;
+    }
+    .drawer-backdrop.open { display: block; }
+
     main {
       flex: 1;
+      min-width: 0;
       background: var(--canvas-bg);
-      padding: 20px 24px 105px;
+      padding: 18px 24px 110px;
       display: flex;
       flex-direction: column;
       gap: 16px;
       overflow-y: auto;
     }
 
-    .search-bar {
+    .topbar {
       display: flex;
       gap: 10px;
+      align-items: center;
+    }
+    .menu-btn {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
       background: var(--card-bg);
-      padding: 10px 14px;
+      color: var(--text-dark);
+      font-size: 20px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .search-bar {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      gap: 8px;
+      background: var(--card-bg);
+      padding: 8px 12px;
       border-radius: 16px;
       border: 1px solid var(--border);
+      align-items: center;
     }
     .search-bar input {
       flex: 1;
+      min-width: 0;
       border: none;
       outline: none;
       font-size: 14px;
@@ -101,23 +147,24 @@
       border: 1px solid var(--border);
       background: #f2effa;
       color: var(--text-dark);
-      padding: 8px 14px;
+      padding: 8px 12px;
       border-radius: 12px;
       cursor: pointer;
       font-weight: 600;
+      white-space: nowrap;
     }
 
     .hero-banner {
       background: var(--pastel-banner);
       border-radius: 24px;
-      padding: 22px 24px;
+      padding: 20px 22px;
       text-align: center;
       border: 2px solid #ffffff;
       box-shadow: 0 8px 24px rgba(48, 36, 98, 0.06);
     }
     .hero-banner h2 {
       margin: 0;
-      font-size: 32px;
+      font-size: 30px;
       background: linear-gradient(90deg, #ff5ca8, #6c8cff);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -157,6 +204,7 @@
       line-height: 1.65;
       font-size: 15px;
       box-shadow: 0 3px 10px rgba(31, 32, 51, 0.05);
+      word-break: break-word;
     }
     .msg-row.user .msg-card {
       background: var(--user-bubble);
@@ -174,7 +222,6 @@
       display: block;
     }
 
-    /* Action Bar under AI answers */
     .action-bar {
       display: flex;
       flex-wrap: wrap;
@@ -190,7 +237,6 @@
       padding: 5px 10px;
       border-radius: 999px;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
     }
     .act-btn:hover { background: #f1edfb; }
     .act-btn.active {
@@ -218,15 +264,18 @@
       color: var(--text-dark);
       font-size: 14px;
       flex: 1;
+      min-width: 0;
     }
     .btn-primary {
       background: var(--accent);
       color: #ffffff;
       border: none;
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-radius: 14px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .composer-wrap {
@@ -234,8 +283,9 @@
       left: 245px;
       right: 0;
       bottom: 0;
-      padding: 12px 24px 18px;
+      padding: 10px 16px 16px;
       background: linear-gradient(180deg, rgba(246,244,252,0) 0%, var(--canvas-bg) 35%);
+      z-index: 900;
     }
     .composer {
       max-width: 980px;
@@ -243,34 +293,35 @@
       background: #ffffff;
       border: 1.5px solid #d6d0ec;
       border-radius: 999px;
-      padding: 8px 10px 8px 18px;
+      padding: 6px 8px 6px 12px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      box-shadow: 0 10px 28px rgba(31, 32, 51, 0.1);
+      gap: 6px;
+      box-shadow: 0 10px 28px rgba(31, 32, 51, 0.12);
     }
     .composer input {
       flex: 1;
+      min-width: 0;
       border: none;
       outline: none;
       font-size: 15px;
       background: transparent;
     }
     .icon-btn {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       border: 1px solid var(--border);
       background: #f5f2fc;
       cursor: pointer;
-      font-size: 16px;
+      font-size: 15px;
+      flex-shrink: 0;
     }
     .icon-btn.listening {
       background: #ffe1ee;
       border-color: #ff5ca8;
     }
 
-    /* Legal Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -278,7 +329,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 999;
+      z-index: 1500;
       padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
@@ -296,8 +347,8 @@
 
     .toast {
       position: fixed;
-      right: 20px;
-      bottom: 88px;
+      right: 16px;
+      bottom: 86px;
       background: #1b1836;
       color: #ffffff;
       padding: 10px 16px;
@@ -307,22 +358,43 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
-      z-index: 1000;
+      z-index: 1600;
     }
     .toast.show { opacity: 1; }
 
+    /* Mobile Drawer Layout */
     @media (max-width: 780px) {
-      aside { width: 190px; }
-      .composer-wrap { left: 190px; }
+      aside {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 260px;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+        box-shadow: 8px 0 28px rgba(0,0,0,0.28);
+      }
+      aside.open { transform: translateX(0); }
+      .close-drawer-btn { display: inline-block; }
+      .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+      main { padding: 14px 14px 104px; }
+      .hero-banner h2 { font-size: 24px; }
+      .composer-wrap { left: 0; right: 0; padding: 8px 10px 14px; }
+      .composer .btn-primary { padding: 9px 12px; font-size: 13px; }
       .msg-wrap { max-width: 92%; }
     }
   </style>
 </head>
 <body>
-  <aside>
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
+
+  <aside id="sidebar">
     <div class="brand">
-      <h1>Mantrika (మంత్రిక)</h1>
-      <p>Dark Frame • Pastel Studio</p>
+      <div>
+        <h1>Mantrika (మంత్రిక)</h1>
+        <p>Dark Frame • Pastel Studio</p>
+      </div>
+      <button class="close-drawer-btn" onclick="closeDrawer()" aria-label="Close menu">✕</button>
     </div>
     <button class="nav-btn active" data-tab="chat" onclick="switchTab('chat', this)">💬 Chat</button>
     <button class="nav-btn" data-tab="images" onclick="switchTab('images', this)">🖼️ Images</button>
@@ -335,9 +407,12 @@
   </aside>
 
   <main>
-    <div class="search-bar">
-      <input id="searchInput" type="text" placeholder="Search chats, assets, notebooks..." oninput="filterChats()" />
-      <button class="btn-soft" onclick="clearSearch()">Clear</button>
+    <div class="topbar">
+      <button class="menu-btn" onclick="toggleDrawer()" aria-label="Open menu">☰</button>
+      <div class="search-bar">
+        <input id="searchInput" type="text" placeholder="Search chats, assets, notebooks..." oninput="filterChats()" />
+        <button class="btn-soft" onclick="clearSearch()">Clear</button>
+      </div>
     </div>
 
     <section class="hero-banner">
@@ -435,13 +510,12 @@
   <div class="composer-wrap">
     <div class="composer">
       <button class="icon-btn" title="New Chat" onclick="resetChat()">+</button>
-      <input id="composerInput" type="text" placeholder="Ask Mantrika, describe image/video..." onkeydown="if(event.key==='Enter') sendChat()" />
+      <input id="composerInput" type="text" placeholder="Ask Mantrika..." onkeydown="if(event.key==='Enter') sendChat()" />
       <button id="micBtn" class="icon-btn" title="Voice Input" onclick="toggleVoice()">🎤</button>
       <button class="btn-primary" onclick="sendChat()">Send</button>
     </div>
   </div>
 
-  <!-- Legal Issue Modal -->
   <div id="legalModal" class="modal-backdrop">
     <div class="modal-box">
       <h3 style="margin:0;">⚖️ Report Legal Issue</h3>
@@ -470,6 +544,18 @@
     let triedFallback = false;
     let legalTargetText = "";
     let msgCounter = 0;
+
+    function toggleDrawer() {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("drawerBackdrop");
+      const isOpen = sb.classList.toggle("open");
+      bd.classList.toggle("open", isOpen);
+    }
+
+    function closeDrawer() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -519,6 +605,7 @@
       const target = document.getElementById("panel-" + tab);
       if (target) target.classList.add("active");
       document.querySelector(".composer-wrap").style.display = tab === "chat" ? "block" : "none";
+      closeDrawer();
     }
 
     function escapeHtml(str) {
@@ -574,11 +661,8 @@
       const store = JSON.parse(localStorage.getItem(FEEDBACK_KEY) || "{}");
       store[msgId] = store[msgId] === vote ? null : vote;
       localStorage.setItem(FEEDBACK_KEY, JSON.stringify(store));
-
-      const likeBtn = bar.querySelector(".like-btn");
-      const dislikeBtn = bar.querySelector(".dislike-btn");
-      likeBtn.classList.toggle("active", store[msgId] === "like");
-      dislikeBtn.classList.toggle("active", store[msgId] === "dislike");
+      bar.querySelector(".like-btn").classList.toggle("active", store[msgId] === "like");
+      bar.querySelector(".dislike-btn").classList.toggle("active", store[msgId] === "dislike");
       showToast(store[msgId] ? `Feedback saved: ${store[msgId]}` : "Feedback cleared");
     }
 
@@ -599,7 +683,7 @@
         } catch (_) {}
       }
       await copyText(text);
-      showToast("Share లింక్/టెక్స్ట్ కాపీ అయింది");
+      showToast("Share టెక్స్ట్ కాపీ అయింది");
     }
 
     function branchInNewChat(text) {
@@ -651,11 +735,7 @@
         return;
       }
       const reports = JSON.parse(localStorage.getItem(LEGAL_KEY) || "[]");
-      reports.push({
-        time: new Date().toISOString(),
-        reason,
-        excerpt: legalTargetText.slice(0, 300)
-      });
+      reports.push({ time: new Date().toISOString(), reason, excerpt: legalTargetText.slice(0, 300) });
       localStorage.setItem(LEGAL_KEY, JSON.stringify(reports));
       closeLegalModal();
       showToast("లీగల్ రిపోర్ట్ సేవ్ అయింది");
@@ -763,11 +843,7 @@
         const reply = data.reply || "సమాధానం రాలేదు.";
         updateAiRow(pendingRow, reply, false);
       } catch (err) {
-        updateAiRow(
-          pendingRow,
-          `API కనెక్షన్ ఎర్రర్ (${err.message}). URL: ${url}`,
-          true
-        );
+        updateAiRow(pendingRow, `API కనెక్షన్ ఎర్రర్ (${err.message}). URL: ${url}`, true);
       }
     }
 
@@ -786,7 +862,6 @@
         appendCard("ai", "ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ సపోర్ట్ లేదు. Google Chrome వాడండి.", false, false);
         return;
       }
-
       if (activeRec) {
         stopVoice();
         return;
@@ -811,11 +886,8 @@
         let interim = "";
         for (let i = e.resultIndex; i < e.results.length; i++) {
           const piece = e.results[i][0].transcript;
-          if (e.results[i].isFinal) {
-            finalTranscript += piece + " ";
-          } else {
-            interim += piece;
-          }
+          if (e.results[i].isFinal) finalTranscript += piece + " ";
+          else interim += piece;
         }
         input.value = (finalTranscript + interim).trim();
         triedFallback = false;
@@ -824,7 +896,6 @@
       rec.onerror = (e) => {
         const err = e?.error || "unknown";
         stopVoice();
-
         if ((err === "language-not-supported" || err === "network") && lang === "te-IN" && !triedFallback) {
           triedFallback = true;
           localStorage.setItem(LANG_KEY, "en-IN");
@@ -832,16 +903,7 @@
           appendCard("ai", "తెలుగు వాయిస్ సర్వీస్ అందుబాటులో లేనందున en-IN కి మార్చాను. మళ్ళీ 🎤 నొక్కండి.", false, false);
           return;
         }
-
-        if (err === "not-allowed" || err === "service-not-allowed") {
-          appendCard("ai", "మైక్ పర్మిషన్ బ్లాక్ అయింది. Chrome Site Settings లో Microphone ని Allow చేయండి.", false, false);
-        } else if (err === "no-speech") {
-          appendCard("ai", "మాట వినిపించలేదు. మైక్ దగ్గరగా మాట్లాడి మళ్ళీ 🎤 నొక్కండి.", false, false);
-        } else if (err === "audio-capture") {
-          appendCard("ai", "మైక్రోఫోన్ కనెక్ట్ కాలేదు. Windows Privacy → Microphone ఆన్‌లో ఉందో చూడండి.", false, false);
-        } else {
-          appendCard("ai", `మైక్ ఎర్రర్ (${err}). మళ్ళీ 🎤 నొక్కి చూడండి.`, false, false);
-        }
+        appendCard("ai", `మైక్ ఎర్రర్ (${err}). మళ్ళీ 🎤 నొక్కి చూడండి.`, false, false);
       };
 
       rec.onend = () => {
@@ -850,9 +912,7 @@
         updateMeta();
       };
 
-      try {
-        rec.start();
-      } catch (err) {
+      try { rec.start(); } catch (err) {
         stopVoice();
         appendCard("ai", `మైక్ ప్రారంభించలేకపోయాను: ${err.message}`, false, false);
       }
