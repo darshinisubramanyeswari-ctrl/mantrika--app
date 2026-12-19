@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mantrika (మంత్రిక)</title>
+  <link rel="icon" type="image/png" href="logo.png?v=2" />
   <style>
     :root {
       --bg-frame: #131126;
@@ -57,7 +58,22 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .brand h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255,255,255,0.22);
+      background: #ffffff;
+    }
+    .brand h1 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.15; }
     .brand p { margin: 4px 0 0; font-size: 12px; color: #b7b3d9; }
     .close-drawer-btn {
       display: none;
@@ -507,9 +523,12 @@
 
   <aside id="sidebar">
     <div class="brand">
-      <div>
-        <h1>Mantrika (మంత్రిక)</h1>
-        <p>Dark Frame • Pastel Studio</p>
+      <div class="brand-left">
+        <img src="logo.png?v=2" alt="Mantrika AI Logo" class="brand-logo" />
+        <div>
+          <h1>Mantrika (మంత్రిక)</h1>
+          <p>Dark Frame • Pastel Studio</p>
+        </div>
       </div>
       <button class="close-drawer-btn" onclick="closeDrawer()" aria-label="Close menu">✕</button>
     </div>
