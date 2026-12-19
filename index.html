@@ -190,10 +190,7 @@
       flex-direction: column;
       gap: 12px;
     }
-    .msg-row {
-      display: flex;
-      width: 100%;
-    }
+    .msg-row { display: flex; width: 100%; }
     .msg-row.user { justify-content: flex-end; }
     .msg-row.ai { justify-content: flex-start; }
 
@@ -242,6 +239,7 @@
       gap: 2px;
       padding-left: 2px;
       position: relative;
+      flex-wrap: wrap;
     }
     .icon-act {
       width: 32px;
@@ -266,33 +264,48 @@
       color: #2f2873;
     }
 
-    .more-menu {
+    .pop-wrap { position: relative; display: inline-flex; align-items: center; }
+    .pop-menu {
       position: absolute;
       top: 36px;
       left: 0;
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 6px;
+      padding: 8px;
       box-shadow: 0 10px 26px rgba(19, 17, 38, 0.16);
       display: none;
       flex-direction: column;
-      min-width: 185px;
+      min-width: 210px;
       z-index: 1350;
+      gap: 4px;
     }
-    .more-menu.open { display: flex; }
-    .more-item {
+    .pop-menu.open { display: flex; }
+    .pop-item {
       border: none;
       background: transparent;
       text-align: left;
-      padding: 9px 12px;
+      padding: 8px 11px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 600;
       color: var(--text-dark);
       cursor: pointer;
     }
-    .more-item:hover { background: #f3effc; }
+    .pop-item:hover { background: #f3effc; }
+    .pop-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 4px 10px 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .pop-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
 
     .card {
       background: var(--card-bg);
@@ -305,7 +318,7 @@
     }
     .card h3 { margin: 0; font-size: 17px; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    input[type="text"], input[type="url"], textarea {
+    input[type="text"], input[type="url"], textarea, select {
       padding: 10px 14px;
       border-radius: 12px;
       border: 1px solid var(--border);
@@ -523,7 +536,7 @@
 
     <section class="hero-banner">
       <h2>Welcome to Mantrika AI</h2>
-      <div class="meta" id="statusMeta">Mic ready • te-IN • API Connected</div>
+      <div class="meta" id="statusMeta">Mic ready • te-IN • Reply: Telugu • API Connected</div>
     </section>
 
     <section id="panel-chat" class="panel active">
@@ -588,10 +601,30 @@
 
     <section id="panel-settings" class="panel">
       <div class="card">
-        <h3>Mic Language</h3>
+        <h3>Languages (Answer • Mic • Voice Reader)</h3>
         <div class="row">
-          <button class="btn-soft" onclick="setLang('te-IN')">తెలుగు (te-IN)</button>
-          <button class="btn-soft" onclick="setLang('en-IN')">English (en-IN)</button>
+          <select id="settingsReplyLang" onchange="setReplyLang(this.value)">
+            <option value="te">Answer: తెలుగు (Telugu)</option>
+            <option value="en">Answer: English</option>
+            <option value="hi">Answer: हिन्दी (Hindi)</option>
+            <option value="ta">Answer: தமிழ் (Tamil)</option>
+            <option value="kn">Answer: ಕನ್ನಡ (Kannada)</option>
+            <option value="ml">Answer: മലയാളം (Malayalam)</option>
+          </select>
+          <select id="settingsMicLang" onchange="setMicLang(this.value)">
+            <option value="te-IN">Mic: te-IN</option>
+            <option value="en-IN">Mic: en-IN</option>
+            <option value="hi-IN">Mic: hi-IN</option>
+            <option value="ta-IN">Mic: ta-IN</option>
+            <option value="kn-IN">Mic: kn-IN</option>
+            <option value="ml-IN">Mic: ml-IN</option>
+          </select>
+          <select id="settingsSpeakLang" onchange="setSpeakLang(this.value)">
+            <option value="auto">Voice Reader: Auto</option>
+            <option value="te-IN">Voice Reader: te-IN</option>
+            <option value="en-IN">Voice Reader: en-IN</option>
+            <option value="hi-IN">Voice Reader: hi-IN</option>
+          </select>
         </div>
 
         <h3>Backend Worker URL (for real AI chat/image/video)</h3>
@@ -650,13 +683,33 @@
   <script>
     const DEFAULT_WORKER = "https://mantrika-api.darshinisubramanyeswari.workers.dev";
     const URL_KEY = "mantrika_worker_url";
-    const LANG_KEY = "mantrika_lang";
+    const MIC_LANG_KEY = "mantrika_lang";
+    const REPLY_LANG_KEY = "mantrika_reply_lang";
+    const SPEAK_LANG_KEY = "mantrika_speak_lang";
     const THEME_KEY = "mantrika_theme";
     const NOTE_KEY = "mantrika_note";
     const SCHED_KEY = "mantrika_sched";
     const FEEDBACK_KEY = "mantrika_feedback";
     const LEGAL_KEY = "mantrika_legal_reports";
     const AUTO_VOICE_KEY = "mantrika_auto_voice";
+
+    const REPLY_LANGUAGES = [
+      { code: "te", label: "తెలుగు (Telugu)", speech: "te-IN" },
+      { code: "en", label: "English", speech: "en-IN" },
+      { code: "hi", label: "हिन्दी (Hindi)", speech: "hi-IN" },
+      { code: "ta", label: "தமிழ் (Tamil)", speech: "ta-IN" },
+      { code: "kn", label: "ಕನ್ನಡ (Kannada)", speech: "kn-IN" },
+      { code: "ml", label: "മലയാളം (Malayalam)", speech: "ml-IN" }
+    ];
+
+    const MIC_LANGUAGES = [
+      { code: "te-IN", label: "🎤 తెలుగు (te-IN)" },
+      { code: "en-IN", label: "🎤 English (en-IN)" },
+      { code: "hi-IN", label: "🎤 हिन्दी (hi-IN)" },
+      { code: "ta-IN", label: "🎤 தமிழ் (ta-IN)" },
+      { code: "kn-IN", label: "🎤 ಕನ್ನಡ (kn-IN)" },
+      { code: "ml-IN", label: "🎤 മലയാളം (ml-IN)" }
+    ];
 
     let activeRec = null;
     let finalTranscript = "";
@@ -687,19 +740,63 @@
       e.stopPropagation();
       document.getElementById("plusMenu").classList.toggle("open");
     }
-    function closePlusMenu() {
-      document.getElementById("plusMenu").classList.remove("open");
-    }
-    function closeAllMoreMenus() {
-      document.querySelectorAll(".more-menu.open").forEach(m => m.classList.remove("open"));
+    function closePlusMenu() { document.getElementById("plusMenu").classList.remove("open"); }
+    function closeAllPopups() {
+      document.querySelectorAll(".pop-menu.open").forEach(m => m.classList.remove("open"));
     }
 
     document.addEventListener("click", (e) => {
       const menu = document.getElementById("plusMenu");
       const btn = document.getElementById("plusBtn");
       if (menu && !menu.contains(e.target) && e.target !== btn) closePlusMenu();
-      if (!e.target.closest(".more-wrap")) closeAllMoreMenus();
+      if (!e.target.closest(".pop-wrap")) closeAllPopups();
     });
+
+    function getWorkerUrl() {
+      const saved = (localStorage.getItem(URL_KEY) || "").trim().replace(/\/+$/, "");
+      if (!saved || saved.includes("github.io")) return DEFAULT_WORKER;
+      return saved;
+    }
+    function getMicLang() { return localStorage.getItem(MIC_LANG_KEY) || "te-IN"; }
+    function getReplyLang() { return localStorage.getItem(REPLY_LANG_KEY) || "te"; }
+    function getSpeakLang() { return localStorage.getItem(SPEAK_LANG_KEY) || "auto"; }
+
+    function syncLanguageSelects() {
+      const r = document.getElementById("settingsReplyLang");
+      const m = document.getElementById("settingsMicLang");
+      const s = document.getElementById("settingsSpeakLang");
+      if (r) r.value = getReplyLang();
+      if (m) m.value = getMicLang();
+      if (s) s.value = getSpeakLang();
+    }
+
+    function updateMeta(customText) {
+      const replyObj = REPLY_LANGUAGES.find(x => x.code === getReplyLang()) || REPLY_LANGUAGES[0];
+      document.getElementById("statusMeta").textContent =
+        customText || `Mic: ${getMicLang()} • Reply: ${replyObj.label.split(" ")[0]} • API Connected`;
+    }
+
+    function setReplyLang(code) {
+      localStorage.setItem(REPLY_LANG_KEY, code);
+      syncLanguageSelects();
+      updateMeta();
+      showToast(`Answer language: ${code}`);
+    }
+    function setMicLang(code) {
+      localStorage.setItem(MIC_LANG_KEY, code);
+      syncLanguageSelects();
+      updateMeta();
+      showToast(`Mic language: ${code}`);
+    }
+    function setSpeakLang(code) {
+      localStorage.setItem(SPEAK_LANG_KEY, code);
+      syncLanguageSelects();
+      showToast(`Voice reader: ${code}`);
+    }
+    function setTheme(theme) {
+      localStorage.setItem(THEME_KEY, theme);
+      document.body.classList.toggle("berry-theme", theme === "berry");
+    }
 
     function triggerUpload(kind) {
       closePlusMenu();
@@ -716,9 +813,7 @@
         const reader = new FileReader();
         reader.onload = () => {
           const item = {
-            name: file.name,
-            type: file.type || kind,
-            isImage: isImg,
+            name: file.name, type: file.type || kind, isImage: isImg,
             dataUrl: isImg ? reader.result : null,
             textSnippet: !isImg && typeof reader.result === "string" ? reader.result.slice(0, 1500) : ""
           };
@@ -744,12 +839,7 @@
         strip.appendChild(chip);
       });
     }
-
-    function removeAttachment(idx) {
-      pendingAttachments.splice(idx, 1);
-      renderAttachmentStrip();
-    }
-
+    function removeAttachment(idx) { pendingAttachments.splice(idx, 1); renderAttachmentStrip(); }
     function renderAssets() {
       const el = document.getElementById("assetsList");
       if (!savedAssets.length) { el.textContent = "No assets saved yet."; return; }
@@ -773,14 +863,17 @@
       showToast(next ? "వాయిస్ అసిస్టెంట్ ఆన్ అయింది" : "వాయిస్ అసిస్టెంట్ ఆఫ్ అయింది");
     }
 
-    function speakText(rawText) {
+    function speakText(rawText, overrideLang) {
       if (!("speechSynthesis" in window)) { showToast("వాయిస్ రీడర్ సపోర్ట్ లేదు"); return; }
       const clean = String(rawText || "").replace(/\*\*|[*#]/g, "").trim();
       if (!clean) return;
       if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); showToast("చదవడం ఆగింది"); return; }
+
+      const replyObj = REPLY_LANGUAGES.find(x => x.code === getReplyLang()) || REPLY_LANGUAGES[0];
+      const prefLang = overrideLang || (getSpeakLang() === "auto" ? replyObj.speech : getSpeakLang());
+
       const utter = new SpeechSynthesisUtterance(clean);
       const voices = window.speechSynthesis.getVoices() || [];
-      const prefLang = getLang();
       const match =
         voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefLang.slice(0, 2).toLowerCase())) ||
         voices.find(v => v.lang && v.lang.toLowerCase().includes("in")) ||
@@ -790,18 +883,6 @@
       utter.rate = 1.0;
       window.speechSynthesis.speak(utter);
     }
-
-    function getWorkerUrl() {
-      const saved = (localStorage.getItem(URL_KEY) || "").trim().replace(/\/+$/, "");
-      if (!saved || saved.includes("github.io")) return DEFAULT_WORKER;
-      return saved;
-    }
-    function getLang() { return localStorage.getItem(LANG_KEY) || "te-IN"; }
-    function updateMeta(customText) {
-      document.getElementById("statusMeta").textContent = customText || `Mic ready • ${getLang()} • API Connected`;
-    }
-    function setLang(lang) { localStorage.setItem(LANG_KEY, lang); updateMeta(); }
-    function setTheme(theme) { localStorage.setItem(THEME_KEY, theme); document.body.classList.toggle("berry-theme", theme === "berry"); }
 
     function saveWorkerUrl() {
       const raw = (document.getElementById("workerUrlInput").value || "").trim().replace(/\/+$/, "");
@@ -856,36 +937,84 @@
       const copyBtn = makeIcon("📋", "Copy", "", () => copyText(getCurrentAiText(msgId)));
       const shareBtn = makeIcon("📤", "Share", "", () => shareText(getCurrentAiText(msgId)));
 
+      /* ⋯ More popup */
       const moreWrap = document.createElement("div");
-      moreWrap.className = "more-wrap";
-      moreWrap.style.position = "relative";
-
+      moreWrap.className = "pop-wrap";
       const moreMenu = document.createElement("div");
-      moreMenu.className = "more-menu";
-
-      const addMenuItem = (label, fn) => {
+      moreMenu.className = "pop-menu";
+      const addMore = (label, fn) => {
         const item = document.createElement("button");
         item.type = "button";
-        item.className = "more-item";
+        item.className = "pop-item";
         item.textContent = label;
-        item.onclick = () => { closeAllMoreMenus(); fn(); };
+        item.onclick = () => { closeAllPopups(); fn(); };
         moreMenu.appendChild(item);
       };
-
-      addMenuItem("🌿 Branch in new chat", () => branchInNewChat(getCurrentAiText(msgId)));
-      addMenuItem("📄 Export to Docs", () => exportToDocs(getCurrentAiText(msgId)));
-      addMenuItem("✉️ Draft in Gmail", () => draftInGmail(getCurrentAiText(msgId)));
-      addMenuItem("⚖️ Report legal issue", () => openLegalModal(getCurrentAiText(msgId)));
-
+      addMore("🌿 Branch in new chat", () => branchInNewChat(getCurrentAiText(msgId)));
+      addMore("📄 Export to Docs", () => exportToDocs(getCurrentAiText(msgId)));
+      addMore("✉️ Draft in Gmail", () => draftInGmail(getCurrentAiText(msgId)));
+      addMore("⚖️ Report legal issue", () => openLegalModal(getCurrentAiText(msgId)));
       const moreBtn = makeIcon("⋯", "More options", "", (e) => {
         e.stopPropagation();
         const isOpen = moreMenu.classList.contains("open");
-        closeAllMoreMenus();
+        closeAllPopups();
         moreMenu.classList.toggle("open", !isOpen);
       });
-
       moreWrap.append(moreBtn, moreMenu);
-      bar.append(likeBtn, dislikeBtn, readBtn, copyBtn, shareBtn, moreWrap);
+
+      /* 🌐 Languages popup right next to ⋯ */
+      const langWrap = document.createElement("div");
+      langWrap.className = "pop-wrap";
+      const langMenu = document.createElement("div");
+      langMenu.className = "pop-menu";
+
+      const replyTitle = document.createElement("div");
+      replyTitle.className = "pop-title";
+      replyTitle.textContent = "Answer Language";
+      langMenu.appendChild(replyTitle);
+
+      REPLY_LANGUAGES.forEach(lang => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "pop-item";
+        item.textContent = (getReplyLang() === lang.code ? "✓ " : "") + lang.label;
+        item.onclick = () => {
+          setReplyLang(lang.code);
+          closeAllPopups();
+        };
+        langMenu.appendChild(item);
+      });
+
+      const micDiv = document.createElement("div");
+      micDiv.className = "pop-divider";
+      langMenu.appendChild(micDiv);
+
+      const micTitle = document.createElement("div");
+      micTitle.className = "pop-title";
+      micTitle.textContent = "Mic / Voice Language";
+      langMenu.appendChild(micTitle);
+
+      MIC_LANGUAGES.forEach(m => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "pop-item";
+        item.textContent = (getMicLang() === m.code ? "✓ " : "") + m.label;
+        item.onclick = () => {
+          setMicLang(m.code);
+          closeAllPopups();
+        };
+        langMenu.appendChild(item);
+      });
+
+      const langBtn = makeIcon("🌐", "Languages", "", (e) => {
+        e.stopPropagation();
+        const isOpen = langMenu.classList.contains("open");
+        closeAllPopups();
+        langMenu.classList.toggle("open", !isOpen);
+      });
+      langWrap.append(langBtn, langMenu);
+
+      bar.append(likeBtn, dislikeBtn, readBtn, copyBtn, shareBtn, moreWrap, langWrap);
       return bar;
     }
 
@@ -1035,7 +1164,7 @@
     async function sendChat() {
       stopVoice();
       closePlusMenu();
-      closeAllMoreMenus();
+      closeAllPopups();
       const input = document.getElementById("composerInput");
       const userText = (input.value || "").trim();
       const atts = [...pendingAttachments];
@@ -1053,7 +1182,7 @@
       const pendingRow = appendCard("ai", "Sending...", false, false);
 
       const url = getWorkerUrl();
-      const lang = getLang().startsWith("en") ? "en" : "te";
+      const lang = getReplyLang();
       try {
         const res = await fetch(url, {
           method: "POST",
@@ -1080,7 +1209,7 @@
       if (activeRec) { stopVoice(); return; }
       const rec = new SR();
       activeRec = rec;
-      const lang = getLang();
+      const lang = getMicLang();
       rec.lang = lang;
       rec.continuous = true;
       rec.interimResults = true;
@@ -1105,7 +1234,8 @@
         stopVoice();
         if ((err === "language-not-supported" || err === "network") && lang === "te-IN" && !triedFallback) {
           triedFallback = true;
-          localStorage.setItem(LANG_KEY, "en-IN");
+          localStorage.setItem(MIC_LANG_KEY, "en-IN");
+          syncLanguageSelects();
           updateMeta("te-IN failed → switched to en-IN");
           appendCard("ai", "తెలుగు వాయిస్ సర్వీస్ అందుబాటులో లేనందున en-IN కి మార్చాను.", false, false);
           return;
@@ -1137,6 +1267,7 @@
       savedAssets = []; pendingAttachments = [];
       renderAssets(); renderAttachmentStrip();
       document.getElementById("workerUrlInput").value = DEFAULT_WORKER;
+      syncLanguageSelects();
       resetChat(); renderSchedules(); updateMeta(); updateAutoVoiceBtn();
       showToast("Local data cleared");
     }
@@ -1144,6 +1275,7 @@
     setTheme(localStorage.getItem(THEME_KEY) || "default");
     document.getElementById("workerUrlInput").value = getWorkerUrl();
     document.getElementById("notebookText").value = localStorage.getItem(NOTE_KEY) || "";
+    syncLanguageSelects();
     renderSchedules(); updateMeta(); updateAutoVoiceBtn();
   </script>
 </body>
