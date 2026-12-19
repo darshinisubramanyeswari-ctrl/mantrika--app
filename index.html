@@ -5,330 +5,106 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mantrika AI</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --border: #334155;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-    }
-    header {
-      padding: 12px 16px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .tabs, .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    button, input, select {
-      background: #0f172a;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 14px;
-    }
-    button { cursor: pointer; }
-    button.active, button.primary {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-    button.listening { background: #ef4444; color: #fff; border-color: #ef4444; }
-    main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      max-width: 960px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 12px;
-      gap: 10px;
-    }
-    #apiPanel {
-      display: none;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    #apiPanel.open { display: flex; }
-    #chatLog {
-      flex: 1;
-      overflow-y: auto;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .msg {
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      line-height: 1.5;
-      white-space: pre-wrap;
-    }
-    .msg.ai { border-color: var(--accent); }
-    #attachStrip { display: flex; gap: 8px; flex-wrap: wrap; }
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 12px;
-    }
-    .chip img, .chip video { width: 32px; height: 32px; object-fit: cover; border-radius: 4px; }
-    #micStatusBar { font-size: 13px; color: var(--muted); min-height: 18px; }
-    .composer { display: flex; gap: 8px; align-items: center; }
-    .composer input[type="text"] { flex: 1; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #1e293b; border-bottom: 1px solid #334155; gap: 8px; flex-wrap: wrap; }
+    main { flex: 1; display: flex; flex-direction: column; max-width: 900px; width: 100%; margin: 0 auto; padding: 12px; gap: 10px; overflow: hidden; }
+    #apiBox { display: none; gap: 8px; background: #1e293b; padding: 10px; border-radius: 8px; border: 1px solid #334155; }
+    #apiBox.open { display: flex; }
+    #chat { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #1e293b; padding: 14px; border-radius: 10px; border: 1px solid #334155; }
+    .msg { padding: 10px 12px; border-radius: 8px; background: #0f172a; border: 1px solid #334155; white-space: pre-wrap; line-height: 1.5; }
+    .msg.ai { border-color: #38bdf8; }
+    .row { display: flex; gap: 8px; }
+    input, select, button { padding: 9px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 14px; }
+    input { flex: 1; }
+    button { cursor: pointer; background: #38bdf8; color: #0f172a; font-weight: 600; border: none; }
+    button.ghost { background: #334155; color: #f8fafc; }
   </style>
 </head>
 <body>
   <header>
-    <div class="tabs">
-      <button id="tab-chat" class="active" onclick="selectTab('chat')">Chat</button>
-      <button id="tab-image" onclick="selectTab('image')">Image</button>
-      <button id="tab-video" onclick="selectTab('video')">Video</button>
-    </div>
-    <div class="controls">
-      <select id="langSelect" onchange="micLang = this.value">
-        <option value="te-IN">తెలుగు</option>
-        <option value="en-US">English</option>
+    <strong>Mantrika AI</strong>
+    <div class="row">
+      <select id="lang">
+        <option value="te">తెలుగు</option>
+        <option value="en">English</option>
       </select>
-      <button onclick="toggleApiPanel()">Customise &amp; API</button>
+      <button class="ghost" onclick="toggleApi()">Customise &amp; API</button>
     </div>
   </header>
 
   <main>
-    <div id="apiPanel">
-      <input id="apiUrlInput" type="url" placeholder="https://mantrika-api.darshinisubramanyeswari.workers.dev" style="flex:1;min-width:260px;" />
-      <button class="primary" onclick="saveApiUrl()">Save URL</button>
+    <div id="apiBox">
+      <input id="apiInput" type="url" placeholder="https://mantrika-api.darshinisubramanyeswari.workers.dev" />
+      <button onclick="saveUrl()">Save</button>
     </div>
 
-    <div id="chatLog"></div>
-    <div id="attachStrip"></div>
-    <div id="micStatusBar"></div>
+    <div id="chat"></div>
 
-    <div class="composer">
-      <input type="file" id="mediaInput" multiple accept="image/*,video/*" onchange="handleFiles(this.files)" style="max-width:170px;" />
-      <button id="micBtn" onclick="toggleMic()">Mic</button>
-      <input id="mainPrompt" type="text" placeholder="మెసేజ్ రాయండి..." onkeydown="if(event.key==='Enter') submitComposer()" />
-      <button class="primary" onclick="submitComposer()">Send</button>
+    <div class="row">
+      <input id="promptInput" type="text" placeholder="మెసేజ్ రాయండి..." onkeydown="if(event.key==='Enter') sendMsg()" />
+      <button onclick="sendMsg()">Send</button>
     </div>
   </main>
 
   <script>
-    const KEY_API = "mantrika_api_url";
-    const KEY_ITEMS = "mantrika_items";
-    const KEY_NOTES = "mantrika_notes";
-    const KEY_SCHED = "mantrika_sched";
-    const KEY_ASSETS = "mantrika_assets";
+    const DEFAULT_WORKER = "https://mantrika-api.darshinisubramanyeswari.workers.dev";
+    const KEY = "mantrika_worker_url";
 
-    let currentTab = "chat";
-    let micLang = "te-IN";
-    let activeRec = null;
-    let attachments = [];
-    let apiUrl = (localStorage.getItem(KEY_API) || "https://mantrika-api.darshinisubramanyeswari.workers.dev").trim().replace(/\/+$/, "");
-
-    let items = JSON.parse(localStorage.getItem(KEY_ITEMS) || "[]");
-    let notes = JSON.parse(localStorage.getItem(KEY_NOTES) || "[]");
-    let scheds = JSON.parse(localStorage.getItem(KEY_SCHED) || "[]");
-    let assets = JSON.parse(localStorage.getItem(KEY_ASSETS) || "[]");
-
-    document.getElementById("apiUrlInput").value = apiUrl;
-
-    function toggleApiPanel() {
-      document.getElementById("apiPanel").classList.toggle("open");
+    function getWorkerUrl() {
+      const saved = (localStorage.getItem(KEY) || "").trim().replace(/\/+$/, "");
+      if (!saved || saved.includes("github.io")) return DEFAULT_WORKER;
+      return saved;
     }
 
-    function saveApiUrl() {
-      const val = (document.getElementById("apiUrlInput").value || "").trim().replace(/\/+$/, "");
-      apiUrl = val;
-      localStorage.setItem(KEY_API, val);
-      document.getElementById("apiUrlInput").value = val;
-      document.getElementById("micStatusBar").textContent = val ? "API URL సేవ్ అయింది." : "Local mode సెట్ అయింది.";
+    document.getElementById("apiInput").value = getWorkerUrl();
+
+    function toggleApi() {
+      document.getElementById("apiBox").classList.toggle("open");
     }
 
-    function selectTab(name) {
-      currentTab = name;
-      ["chat", "image", "video"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("active", t === name);
-      });
+    function saveUrl() {
+      const raw = (document.getElementById("apiInput").value || "").trim().replace(/\/+$/, "");
+      const clean = (!raw || raw.includes("github.io")) ? DEFAULT_WORKER : raw;
+      localStorage.setItem(KEY, clean);
+      document.getElementById("apiInput").value = clean;
+      addMsg("ai", "Worker URL సేవ్ అయింది: " + clean);
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function addMsg(role, text) {
+      const box = document.getElementById("chat");
+      const div = document.createElement("div");
+      div.className = "msg " + (role === "ai" ? "ai" : "");
+      div.textContent = (role === "ai" ? "మంత్రిక: " : "మీరు: ") + text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
     }
 
-    function saveAll() {
-      localStorage.setItem(KEY_ITEMS, JSON.stringify(items));
-      localStorage.setItem(KEY_NOTES, JSON.stringify(notes));
-      localStorage.setItem(KEY_SCHED, JSON.stringify(scheds));
-      localStorage.setItem(KEY_ASSETS, JSON.stringify(assets));
-    }
-
-    function handleFiles(fileList) {
-      for (const file of fileList) {
-        const url = URL.createObjectURL(file);
-        attachments.push({ name: file.name, type: file.type, url });
-        assets.unshift({
-          id: Date.now() + Math.random(),
-          kind: file.type.startsWith("video/") ? "video" : "image",
-          title: file.name,
-          src: url,
-          time: new Date().toLocaleString()
-        });
-      }
-      saveAll();
-      renderAttachments();
-      document.getElementById("mediaInput").value = "";
-    }
-
-    function removeAttachment(i) {
-      URL.revokeObjectURL(attachments[i].url);
-      attachments.splice(i, 1);
-      renderAttachments();
-    }
-
-    function renderAttachments() {
-      document.getElementById("attachStrip").innerHTML = attachments.map((a, i) => {
-        const media = a.type.startsWith("video/")
-          ? `<video src="${a.url}" muted></video>`
-          : `<img src="${a.url}" alt="${escapeHtml(a.name)}" />`;
-        return `<div class="chip">${media}<span>${escapeHtml(a.name.slice(0, 18))}</span><button onclick="removeAttachment(${i})">×</button></div>`;
-      }).join("");
-    }
-
-    function updateMicStatus() {
-      document.getElementById("micStatusBar").textContent = "";
-    }
-
-    function toggleMic() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { alert("ఈ బ్రౌజర్‌లో Speech Recognition లేదు. Chrome వాడండి."); return; }
-      const btn = document.getElementById("micBtn");
-      if (activeRec) {
-        try { activeRec.stop(); } catch (_) {}
-        activeRec = null;
-        btn.classList.remove("listening");
-        updateMicStatus();
-        return;
-      }
-      const rec = new SR();
-      rec.lang = micLang;
-      rec.interimResults = true;
-      rec.continuous = false;
-      const baseText = document.getElementById("mainPrompt").value;
-      btn.classList.add("listening");
-      document.getElementById("micStatusBar").textContent = "Listening... మాట్లాడండి";
-      rec.onresult = e => {
-        let finalStr = "", interimStr = "";
-        for (let i = 0; i < e.results.length; i++) {
-          if (e.results[i].isFinal) finalStr += e.results[i][0].transcript + " ";
-          else interimStr += e.results[i][0].transcript;
-        }
-        document.getElementById("mainPrompt").value = (baseText ? baseText + " " : "") + (finalStr + interimStr).trim();
-      };
-      rec.onerror = e => { alert("Mic error: " + e.error); btn.classList.remove("listening"); activeRec = null; updateMicStatus(); };
-      rec.onend = () => { btn.classList.remove("listening"); activeRec = null; updateMicStatus(); };
-      activeRec = rec;
-      try { rec.start(); } catch (err) { btn.classList.remove("listening"); activeRec = null; alert("Mic start కాలేదు."); }
-    }
-
-    async function submitComposer() {
-      const input = document.getElementById("mainPrompt");
-      const log = document.getElementById("chatLog");
-      const statusBar = document.getElementById("micStatusBar");
-
-      if (activeRec) {
-        try { activeRec.stop(); } catch (_) {}
-        activeRec = null;
-        document.getElementById("micBtn").classList.remove("listening");
-      }
-
-      const text = (input.value || "").trim();
-      if (!text && !attachments.length) {
-        statusBar.textContent = "ముందు మాట్లాడండి లేదా టెక్స్ట్/ఫైల్ ఎంచుకోండి.";
-        return;
-      }
-
-      const names = attachments.map(a => a.name).join(", ");
-      const previews = attachments.map(a => a.type.startsWith("video/")
-        ? `<video src="${a.url}" controls style="max-width:220px;border-radius:10px;margin-top:6px;display:block;"></video>`
-        : `<img src="${a.url}" style="max-width:220px;border-radius:10px;margin-top:6px;display:block;" />`
-      ).join("");
-
-      selectTab("chat");
-      log.innerHTML += `<div class="msg"><strong>మీరు:</strong> ${escapeHtml(text || "(Media attached)")}${previews}</div>`;
-      const pendingId = "pending-" + Date.now();
-      log.innerHTML += `<div id="${pendingId}" class="msg ai"><strong>మంత్రిక:</strong> Sending...</div>`;
-      log.scrollTop = log.scrollHeight;
-
-      const currentAttachments = [...attachments];
+    async function sendMsg() {
+      const input = document.getElementById("promptInput");
+      const prompt = (input.value || "").trim();
+      if (!prompt) return;
       input.value = "";
-      attachments = [];
-      renderAttachments();
 
-      items.unshift({ type: currentTab, text: text || names, time: new Date().toLocaleString() });
-      if (text) assets.unshift({ id: Date.now() + Math.random(), kind: "prompt", title: text, src: "", time: new Date().toLocaleString() });
-      saveAll();
+      addMsg("user", prompt);
+      const pending = addMsg("ai", "Sending...");
 
-      const rawUrl = (apiUrl || localStorage.getItem(KEY_API) || "");
-      const cleanApiUrl = String(rawUrl).trim().replace(/\/+$/, "");
-
-      let reply = "Local mode: మెసేజ్ సేవ్ అయింది. నిజమైన AI సమాధానం కోసం Customise & API లో Worker URL పెట్టండి.";
-      if (cleanApiUrl && text) {
-        try {
-          const res = await fetch(cleanApiUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ prompt: text, lang: micLang.startsWith("en") ? "en" : "te" })
-          });
-          if (!res.ok) {
-            const errText = await res.text().catch(() => "");
-            throw new Error(`HTTP ${res.status} (${cleanApiUrl}) ${errText}`);
-          }
-          const data = await res.json();
-          reply = data.reply || data.text || data.output || reply;
-        } catch (err) {
-          reply = `API కనెక్షన్ ఎర్రర్ (${err.message}). Local mode లో సేవ్ అయింది.`;
-        }
+      const url = getWorkerUrl();
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt,
+            lang: document.getElementById("lang").value
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+        pending.textContent = "మంత్రిక: " + (data.reply || "సమాధానం రాలేదు.");
+      } catch (err) {
+        pending.textContent = "ఎర్రర్: " + err.message + " (URL: " + url + ")";
       }
-
-      const pendingEl = document.getElementById(pendingId);
-      if (pendingEl) pendingEl.innerHTML = `<strong>మంత్రిక:</strong> ${escapeHtml(reply)}`;
-      updateMicStatus();
-      log.scrollTop = log.scrollHeight;
     }
   </script>
 </body>
