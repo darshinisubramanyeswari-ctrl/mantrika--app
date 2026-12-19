@@ -5,266 +5,274 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mantrika (మంత్రిక)</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0f1115" />
+  <meta name="theme-color" content="#181c2e" />
   <style>
     :root {
-      --bg: #0f1115;
-      --panel: #171a21;
-      --card: #1d212b;
-      --border: rgba(255, 255, 255, 0.11);
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent-pink: #f472b6;
-      --accent-blue: #60a5fa;
+      --bg-grad: linear-gradient(145deg, #2b1325 0%, #171a2b 48%, #0f253b 100%);
+      --sidebar-bg: rgba(27, 18, 36, 0.92);
+      --panel-bg: rgba(22, 27, 44, 0.88);
+      --card-bg: rgba(36, 33, 56, 0.86);
+      --border: rgba(244, 114, 182, 0.22);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --pink: #f472b6;
+      --blue: #38bdf8;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at top left, rgba(244, 114, 182, 0.12), transparent 35%),
-                  radial-gradient(circle at top right, rgba(96, 165, 250, 0.12), transparent 40%),
-                  var(--bg);
+      background: var(--bg-grad);
       color: var(--text);
-      padding: 16px 16px 132px;
+      padding-bottom: 118px;
     }
-    .app {
-      max-width: 980px;
-      margin: 0 auto;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 20px;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+    .layout { display: flex; min-height: 100vh; max-width: 1280px; margin: 0 auto; }
+    .sidebar {
+      width: 248px; flex: 0 0 248px;
+      background: var(--sidebar-bg); border-right: 1px solid var(--border);
+      padding: 18px 14px; display: flex; flex-direction: column; gap: 8px;
+      position: sticky; top: 0; height: 100vh; z-index: 40;
     }
-    .top {
-      display: flex; gap: 12px; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; margin-bottom: 14px;
+    .brand { padding: 6px 10px 14px; border-bottom: 1px solid rgba(125, 211, 252, 0.18); margin-bottom: 6px; }
+    .brand h1 { margin: 0; font-size: 21px; color: #fbcfe8; }
+    .brand p { margin: 3px 0 0; font-size: 12px; color: #bae6fd; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: 11px 13px; border-radius: 14px; border: 1px solid transparent;
+      background: transparent; color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; text-align: left;
     }
-    h1 { margin: 0; font-size: 24px; font-weight: 700; }
-    .sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-    .search-wrap { display: flex; gap: 8px; flex: 1 1 260px; max-width: 390px; }
+    .nav-btn:hover { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.28); }
+    .nav-btn.active { background: linear-gradient(90deg, rgba(157, 23, 77, 0.78), rgba(7, 89, 133, 0.78)); border-color: rgba(244, 114, 182, 0.55); color: #fff; }
+    .backdrop { display: none; position: fixed; inset: 0; background: rgba(9, 12, 24, 0.6); z-index: 35; }
+    .main { flex: 1; min-width: 0; padding: 18px 20px; }
+    .topbar {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: var(--panel-bg); border: 1px solid rgba(125, 211, 252, 0.22);
+      border-radius: 18px; padding: 12px 14px; margin-bottom: 14px;
+    }
+    .menu-toggle { display: none; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text); font-size: 16px; cursor: pointer; }
+    .search-wrap { display: flex; gap: 8px; flex: 1 1 240px; }
+
+    /* Colorful 3D Welcome Banner */
+    .welcome-3d {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 24px 22px;
+      margin-bottom: 16px;
+      background: linear-gradient(125deg, rgba(157, 23, 77, 0.36), rgba(24, 28, 56, 0.88) 48%, rgba(2, 132, 199, 0.36));
+      border: 1px solid rgba(244, 114, 182, 0.35);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      perspective: 900px;
+      text-align: center;
+    }
+    .welcome-title-3d {
+      margin: 0;
+      font-size: clamp(28px, 4.6vw, 48px);
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #ff7eb6, #fbcfe8, #7dd3fc, #38bdf8, #f472b6);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      transform: rotateX(8deg) translateZ(0);
+      text-shadow:
+        0 2px 0 rgba(131, 24, 67, 0.75),
+        0 5px 0 rgba(15, 23, 42, 0.85),
+        0 14px 28px rgba(56, 189, 248, 0.28);
+      animation: shine3d 6s ease-in-out infinite;
+    }
+    .welcome-sub-3d {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: #e0f2fe;
+      letter-spacing: 0.3px;
+    }
+    @keyframes shine3d {
+      0%, 100% { background-position: 0% 50%; transform: rotateX(8deg) translateY(0px); }
+      50% { background-position: 100% 50%; transform: rotateX(12deg) translateY(-3px); }
+    }
+
     input, select, textarea {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 14px;
-      background: var(--card);
-      color: var(--text);
+      width: 100%; border: 1px solid rgba(125, 211, 252, 0.25); border-radius: 12px;
+      padding: 10px 12px; font-size: 14px; background: rgba(18, 25, 43, 0.9); color: var(--text);
     }
-    .tabs {
-      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
+    button.action, button.primary {
+      border: none; border-radius: 12px; padding: 10px 14px; font-weight: 600; cursor: pointer;
+      color: #fff; background: rgba(30, 48, 77, 0.92);
     }
-    .tab, button {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-weight: 600;
-      cursor: pointer;
-      color: var(--text);
-      background: var(--card);
-    }
-    .tab.active, .primary {
-      background: linear-gradient(90deg, #db2777, #2563eb);
-      border-color: transparent;
-      color: #fff;
-    }
+    button.primary { background: linear-gradient(90deg, #be185d, #0284c7); }
     .panel { display: none; }
     .panel.active { display: block; }
-    .menu-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .menu-item {
-      display: flex; align-items: center; gap: 10px;
-      padding: 12px 14px; border-radius: 14px;
-      background: var(--card); border: 1px solid var(--border);
-      text-align: left; font-size: 14px;
-    }
     .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
-    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
-    .box {
-      margin-top: 14px; padding: 14px; border-radius: 16px;
-      background: var(--card); border: 1px solid var(--border);
-      position: relative; overflow: hidden;
-    }
-    canvas {
-      width: 100%; border-radius: 14px; background: #111318;
-      border: 1px solid var(--border); display: block;
-    }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .box { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 18px; padding: 16px; position: relative; overflow: hidden; }
+    canvas { width: 100%; border-radius: 14px; background: #14192d; border: 1px solid rgba(125, 211, 252, 0.2); display: block; }
     .timer-overlay {
-      position: absolute; inset: 14px; border-radius: 14px;
-      background: rgba(10, 12, 16, 0.82); color: #fff;
-      display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-      backdrop-filter: blur(5px);
+      position: absolute; inset: 16px; border-radius: 14px; background: rgba(20, 17, 36, 0.84);
+      color: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; backdrop-filter: blur(5px);
     }
     .timer-overlay.active { display: flex; }
-    .timer-num { font-size: 42px; font-weight: 800; }
-    .bar-wrap { width: 70%; max-width: 320px; height: 10px; background: rgba(255,255,255,0.16); border-radius: 999px; overflow: hidden; }
-    .bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-pink), var(--accent-blue)); transition: width 0.25s linear; }
-    .log { max-height: 290px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
-    .msg { padding: 11px 13px; border-radius: 12px; background: #242936; font-size: 14px; }
-    .msg.ai { background: #182235; border: 1px solid rgba(96, 165, 250, 0.22); }
+    .timer-num { font-size: 42px; font-weight: 800; color: #fbcfe8; }
+    .bar-wrap { width: 70%; max-width: 320px; height: 10px; background: rgba(255,255,255,0.18); border-radius: 999px; overflow: hidden; }
+    .bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--pink), var(--blue)); transition: width 0.25s linear; }
+    .log { max-height: 360px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+    .msg { padding: 11px 14px; border-radius: 12px; background: rgba(157, 23, 77, 0.28); border: 1px solid rgba(244, 114, 182, 0.25); font-size: 14px; }
+    .msg.ai { background: rgba(7, 89, 133, 0.32); border-color: rgba(56, 189, 248, 0.3); }
+    .status { font-size: 13px; color: var(--muted); margin-top: 8px; }
     .attach-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-    .chip {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 6px 10px; font-size: 12px;
-    }
-    .chip img, .chip video { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; }
-    .chip button { padding: 2px 7px; border-radius: 999px; background: #3f1d24; color: #fecdd3; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 6px 10px; font-size: 12px; }
+    .chip img, .chip video { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; }
+    .chip button { border: none; padding: 2px 7px; border-radius: 999px; background: #831843; color: #fce7f3; cursor: pointer; }
     .composer-wrap {
-      position: fixed; left: 0; right: 0; bottom: 0;
-      padding: 10px 14px 14px;
-      background: rgba(15, 17, 21, 0.92);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      z-index: 50;
+      position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px 14px;
+      background: rgba(20, 18, 36, 0.9); backdrop-filter: blur(12px); border-top: 1px solid var(--border); z-index: 50;
     }
     .composer {
-      max-width: 980px; margin: 0 auto;
-      display: flex; align-items: center; gap: 8px;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 24px; padding: 6px 10px;
+      max-width: 1060px; margin: 0 auto; display: flex; align-items: center; gap: 8px;
+      background: rgba(27, 30, 52, 0.96); border: 1px solid rgba(125, 211, 252, 0.3); border-radius: 24px; padding: 6px 10px;
     }
     .icon-btn {
-      width: 40px; height: 40px; border-radius: 999px; padding: 0;
+      width: 40px; height: 40px; border-radius: 999px; border: none; padding: 0;
       display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
-      background: #272c3a; flex: 0 0 auto;
+      background: rgba(56, 189, 248, 0.16); color: #fff; cursor: pointer; flex: 0 0 auto;
     }
-    .icon-btn.listening { background: #881337; }
-    .composer input[type="text"] {
-      border: none; outline: none; padding: 8px 6px; font-size: 15px; background: transparent; color: var(--text);
+    .icon-btn.listening { background: #be185d; }
+    .composer input[type="text"] { border: none; outline: none; padding: 8px 6px; font-size: 15px; background: transparent; color: var(--text); }
+    .send-btn { border: none; padding: 9px 16px; border-radius: 999px; background: linear-gradient(90deg, #db2777, #0284c7); color: #fff; font-weight: 600; cursor: pointer; flex: 0 0 auto; }
+
+    @media (max-width: 820px) {
+      .menu-toggle { display: inline-flex; }
+      .sidebar { position: fixed; left: -265px; transition: left 0.22s ease; }
+      .sidebar.open { left: 0; }
+      .backdrop.show { display: block; }
     }
-    .send-btn {
-      padding: 9px 15px; border-radius: 999px;
-      background: linear-gradient(90deg, #db2777, #2563eb); border: none; color: #fff; flex: 0 0 auto;
-    }
-    .status { font-size: 13px; color: var(--muted); margin-top: 8px; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="top">
-      <div>
+  <div id="backdrop" class="backdrop" onclick="toggleSidebar(false)"></div>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
         <h1>Mantrika (మంత్రిక)</h1>
-        <p class="sub">Dark Studio • Prompts, Media & Notebooks</p>
+        <p>Dusk Pink • Sky Blue Studio</p>
       </div>
-      <div class="search-wrap">
-        <input id="searchInput" type="search" placeholder="Search chats, images, notebooks..." oninput="renderHistory()" />
-        <button onclick="clearSearch()">Clear</button>
-      </div>
-    </div>
+      <button class="nav-btn active" data-tab="chat" onclick="selectTab('chat')">💬 Chat</button>
+      <button class="nav-btn" data-tab="image" onclick="selectTab('image')">🖼️ Images</button>
+      <button class="nav-btn" data-tab="video" onclick="selectTab('video')">🎬 Videos</button>
+      <button class="nav-btn" data-tab="library" onclick="selectTab('library')">🗂️ Library</button>
+      <button class="nav-btn" data-tab="notebooks" onclick="selectTab('notebooks')">📓 Notebooks</button>
+      <button class="nav-btn" data-tab="scheduled" onclick="selectTab('scheduled')">⏰ Scheduled</button>
+      <button class="nav-btn" data-tab="customise" onclick="selectTab('customise')">⚙️ Customise</button>
+    </aside>
 
-    <div class="menu-list">
-      <button class="menu-item" onclick="switchTab('library')">🗂️ Library</button>
-      <button class="menu-item" onclick="switchTab('image')">🖼️ Images</button>
-      <button class="menu-item" onclick="switchTab('video')">🎬 Videos</button>
-      <button class="menu-item" onclick="switchTab('notebooks')">📓 Notebooks</button>
-      <button class="menu-item" onclick="switchTab('scheduled')">⏰ Scheduled</button>
-      <button class="menu-item" onclick="switchTab('customise')">⚙️ Customise</button>
-    </div>
-
-    <div class="tabs">
-      <button class="tab active" data-tab="chat" onclick="switchTab('chat')">Chat</button>
-      <button class="tab" data-tab="image" onclick="switchTab('image')">Images</button>
-      <button class="tab" data-tab="video" onclick="switchTab('video')">Videos</button>
-      <button class="tab" data-tab="library" onclick="switchTab('library')">Library</button>
-      <button class="tab" data-tab="notebooks" onclick="switchTab('notebooks')">Notebooks</button>
-      <button class="tab" data-tab="scheduled" onclick="switchTab('scheduled')">Scheduled</button>
-      <button class="tab" data-tab="customise" onclick="switchTab('customise')">Customise</button>
-    </div>
-
-    <section id="panel-chat" class="panel active">
-      <div class="box"><div id="chatLog" class="log"></div></div>
-    </section>
-
-    <section id="panel-image" class="panel">
-      <div class="grid3">
-        <select id="imgStyle">
-          <option value="village">3D Village Scene</option>
-          <option value="devotional">Devotional Dark Glow</option>
-          <option value="thumbnail">YouTube Thumbnail</option>
-        </select>
-        <select id="imgRatio">
-          <option value="16:9">16:9 (Widescreen)</option>
-          <option value="9:16">9:16 (Shorts)</option>
-        </select>
-        <select id="imgTimerSec">
-          <option value="10">Timer: 10 Seconds</option>
-          <option value="20">Timer: 20 Seconds</option>
-        </select>
-      </div>
-      <div class="row">
-        <button class="primary" id="genImgBtn" onclick="generateImageWithTimer()">Generate Image</button>
-        <button onclick="cancelImageTimer()">Cancel</button>
-        <button onclick="downloadCanvas('imgCanvas', 'mantrika-image.png')">Download PNG</button>
-      </div>
-      <div class="status" id="imgStatus">Ready</div>
-      <div class="box">
-        <canvas id="imgCanvas" width="800" height="450"></canvas>
-        <div id="timerOverlay" class="timer-overlay">
-          <div>Generating Image...</div>
-          <div id="timerNum" class="timer-num">10s</div>
-          <div class="bar-wrap"><div id="timerBar" class="bar"></div></div>
+    <main class="main">
+      <div class="topbar">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <div class="search-wrap">
+          <input id="searchInput" type="search" placeholder="Search chats, images, notebooks..." oninput="renderHistory()" />
+          <button class="action" onclick="clearSearch()">Clear</button>
         </div>
       </div>
-    </section>
 
-    <section id="panel-video" class="panel">
-      <div class="row">
-        <button class="primary" onclick="startVideoAnim()">Play Motion</button>
-        <button onclick="stopVideoAnim()">Pause</button>
-        <button id="recBtn" onclick="toggleRecord()">Record WebM</button>
-      </div>
-      <div class="status" id="vidStatus">Ready</div>
-      <div class="box"><canvas id="vidCanvas" width="800" height="450"></canvas></div>
-    </section>
+      <section class="welcome-3d">
+        <h2 class="welcome-title-3d">Welcome to Mantrika AI</h2>
+        <p class="welcome-sub-3d">Creative Studio • Prompts, Media & Notebooks</p>
+      </section>
 
-    <section id="panel-library" class="panel">
-      <div class="box"><div id="historyList" class="log"></div></div>
-    </section>
+      <section id="panel-chat" class="panel active">
+        <div class="box"><div id="chatLog" class="log"></div></div>
+      </section>
 
-    <section id="panel-notebooks" class="panel">
-      <div class="box">
-        <textarea id="notebookText" rows="5" placeholder="Story drafts, scripts, subtitles..."></textarea>
-        <div class="row">
-          <button class="primary" onclick="saveNotebook()">Save Note</button>
+      <section id="panel-image" class="panel">
+        <div class="box">
+          <div class="grid3">
+            <select id="imgStyle">
+              <option value="village">3D Village Scene</option>
+              <option value="devotional">Devotional Rose & Sky Glow</option>
+              <option value="thumbnail">YouTube Thumbnail</option>
+            </select>
+            <select id="imgRatio">
+              <option value="16:9">16:9 (Widescreen)</option>
+              <option value="9:16">9:16 (Shorts)</option>
+            </select>
+            <select id="imgTimerSec">
+              <option value="10">Timer: 10 Seconds</option>
+              <option value="20">Timer: 20 Seconds</option>
+            </select>
+          </div>
+          <div class="row">
+            <button class="primary" id="genImgBtn" onclick="generateImageWithTimer()">Generate Image</button>
+            <button class="action" onclick="cancelImageTimer()">Cancel</button>
+            <button class="action" onclick="downloadCanvas('imgCanvas', 'mantrika-image.png')">Download PNG</button>
+          </div>
+          <div class="status" id="imgStatus">Ready</div>
         </div>
-        <div id="notebookList" class="log" style="margin-top:12px;"></div>
-      </div>
-    </section>
+        <div class="box" style="margin-top:12px;">
+          <canvas id="imgCanvas" width="800" height="450"></canvas>
+          <div id="timerOverlay" class="timer-overlay">
+            <div>Generating Image...</div>
+            <div id="timerNum" class="timer-num">10s</div>
+            <div class="bar-wrap"><div id="timerBar" class="bar"></div></div>
+          </div>
+        </div>
+      </section>
 
-    <section id="panel-scheduled" class="panel">
-      <div class="box">
-        <div class="row">
-          <input id="schedTitle" type="text" placeholder="Upload / task title (e.g. 8:00 AM Kids Video)" />
-          <input id="schedTime" type="datetime-local" />
-          <button class="primary" onclick="addSchedule()">Add</button>
+      <section id="panel-video" class="panel">
+        <div class="box">
+          <div class="row" style="margin-top:0;">
+            <button class="primary" onclick="startVideoAnim()">Play Motion</button>
+            <button class="action" onclick="stopVideoAnim()">Pause</button>
+            <button class="action" id="recBtn" onclick="toggleRecord()">Record WebM</button>
+          </div>
+          <div class="status" id="vidStatus">Ready</div>
         </div>
-        <div id="schedList" class="log" style="margin-top:12px;"></div>
-      </div>
-    </section>
+        <div class="box" style="margin-top:12px;"><canvas id="vidCanvas" width="800" height="450"></canvas></div>
+      </section>
 
-    <section id="panel-customise" class="panel">
-      <div class="box">
-        <label class="sub">Accent Color</label>
-        <div class="row">
-          <button onclick="setAccent('#f472b6', '#60a5fa')">Pink + Sky Blue</button>
-          <button onclick="setAccent('#fbbf24', '#f97316')">Gold + Amber</button>
-          <button onclick="setAccent('#34d399', '#38bdf8')">Emerald + Cyan</button>
+      <section id="panel-library" class="panel">
+        <div class="box"><div id="historyList" class="log"></div></div>
+      </section>
+
+      <section id="panel-notebooks" class="panel">
+        <div class="box">
+          <textarea id="notebookText" rows="5" placeholder="Story drafts, scripts, subtitles..."></textarea>
+          <div class="row"><button class="primary" onclick="saveNotebook()">Save Note</button></div>
+          <div id="notebookList" class="log" style="margin-top:12px;"></div>
         </div>
-        <div class="row" style="margin-top:14px;">
-          <button onclick="clearAllLocal()">Clear Local Data</button>
+      </section>
+
+      <section id="panel-scheduled" class="panel">
+        <div class="box">
+          <div class="row" style="margin-top:0;">
+            <input id="schedTitle" type="text" placeholder="Upload / task title (e.g. 8:00 AM Kids Video)" />
+            <input id="schedTime" type="datetime-local" />
+            <button class="primary" onclick="addSchedule()">Add</button>
+          </div>
+          <div id="schedList" class="log" style="margin-top:12px;"></div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <section id="panel-customise" class="panel">
+        <div class="box">
+          <div class="status" style="margin-top:0;">Dark Palette Presets</div>
+          <div class="row">
+            <button class="action" onclick="setTheme('linear-gradient(145deg, #2b1325 0%, #171a2b 48%, #0f253b 100%)', '#f472b6', '#38bdf8')">Dusk Pink + Sky Blue</button>
+            <button class="action" onclick="setTheme('linear-gradient(145deg, #3b1129 0%, #1d1633 50%, #0b2d48 100%)', '#fb7185', '#7dd3fc')">Berry Rose + Ice Blue</button>
+            <button class="action" onclick="setTheme('linear-gradient(145deg, #23132b 0%, #131c31 50%, #0c3142 100%)', '#e879f9', '#22d3ee')">Velvet Pink + Cyan</button>
+          </div>
+          <div class="row" style="margin-top:16px;">
+            <button class="action" onclick="clearAllLocal()">Clear Local Data</button>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
   <div class="composer-wrap">
-    <div style="max-width:980px;margin:0 auto;">
+    <div style="max-width:1060px;margin:0 auto;">
       <div id="attachStrip" class="attach-strip"></div>
       <div class="composer">
         <input id="mediaInput" type="file" accept="image/*,video/*" multiple hidden onchange="handleFiles(this.files)" />
@@ -277,78 +285,61 @@
   </div>
 
   <script>
-    const KEY_ITEMS = "mantrika_dark_items_v1";
-    const KEY_NOTES = "mantrika_dark_notes_v1";
-    const KEY_SCHED = "mantrika_dark_sched_v1";
-
+    const KEY_ITEMS = "mantrika_dark_items_v2";
+    const KEY_NOTES = "mantrika_dark_notes_v2";
+    const KEY_SCHED = "mantrika_dark_sched_v2";
     let items = JSON.parse(localStorage.getItem(KEY_ITEMS) || "[]");
     let notes = JSON.parse(localStorage.getItem(KEY_NOTES) || "[]");
     let scheds = JSON.parse(localStorage.getItem(KEY_SCHED) || "[]");
     let attachments = [], currentTab = "chat";
     let timerInterval = null, animId = null, frame = 0, recorder = null, chunks = [], activeRec = null;
 
+    function toggleSidebar(force) {
+      const sb = document.getElementById("sidebar"), bd = document.getElementById("backdrop");
+      const open = typeof force === "boolean" ? force : !sb.classList.contains("open");
+      sb.classList.toggle("open", open); bd.classList.toggle("show", open);
+    }
+    function selectTab(name) {
+      currentTab = name;
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("panel-" + name).classList.add("active");
+      toggleSidebar(false);
+      if (name === "library") renderHistory();
+      if (name === "notebooks") renderNotes();
+      if (name === "scheduled") renderScheds();
+    }
+    function setTheme(grad, pink, blue) {
+      document.documentElement.style.setProperty("--bg-grad", grad);
+      document.documentElement.style.setProperty("--pink", pink);
+      document.documentElement.style.setProperty("--blue", blue);
+    }
     function saveAll() {
       localStorage.setItem(KEY_ITEMS, JSON.stringify(items));
       localStorage.setItem(KEY_NOTES, JSON.stringify(notes));
       localStorage.setItem(KEY_SCHED, JSON.stringify(scheds));
     }
-
-    function switchTab(name) {
-      currentTab = name;
-      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-      document.getElementById("panel-" + name).classList.add("active");
-      if (name === "library") renderHistory();
-      if (name === "notebooks") renderNotes();
-      if (name === "scheduled") renderScheds();
-    }
-
-    function setAccent(p, b) {
-      document.documentElement.style.setProperty("--accent-pink", p);
-      document.documentElement.style.setProperty("--accent-blue", b);
-    }
-
     function handleFiles(fileList) {
-      for (const file of fileList) {
-        attachments.push({ name: file.name, type: file.type, url: URL.createObjectURL(file) });
-      }
-      renderAttachments();
-      document.getElementById("mediaInput").value = "";
+      for (const file of fileList) attachments.push({ name: file.name, type: file.type, url: URL.createObjectURL(file) });
+      renderAttachments(); document.getElementById("mediaInput").value = "";
     }
-
-    function removeAttachment(i) {
-      URL.revokeObjectURL(attachments[i].url);
-      attachments.splice(i, 1);
-      renderAttachments();
-    }
-
+    function removeAttachment(i) { URL.revokeObjectURL(attachments[i].url); attachments.splice(i, 1); renderAttachments(); }
     function renderAttachments() {
-      const strip = document.getElementById("attachStrip");
-      strip.innerHTML = attachments.map((a, i) => {
-        const media = a.type.startsWith("video/")
-          ? `<video src="${a.url}" muted></video>`
-          : `<img src="${a.url}" alt="${escapeHtml(a.name)}" />`;
+      document.getElementById("attachStrip").innerHTML = attachments.map((a, i) => {
+        const media = a.type.startsWith("video/") ? `<video src="${a.url}" muted></video>` : `<img src="${a.url}" alt="${escapeHtml(a.name)}" />`;
         return `<div class="chip">${media}<span>${escapeHtml(a.name.slice(0, 18))}</span><button onclick="removeAttachment(${i})">×</button></div>`;
       }).join("");
     }
-
     function toggleMic() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) return alert("Chrome లో Mic సపోర్ట్ చెక్ చేయండి.");
       const btn = document.getElementById("micBtn");
       if (activeRec) { activeRec.stop(); activeRec = null; btn.classList.remove("listening"); return; }
-      const rec = new SR();
-      rec.lang = "te-IN";
-      btn.classList.add("listening");
-      rec.onresult = e => {
-        const el = document.getElementById("mainPrompt");
-        el.value = (el.value ? el.value + " " : "") + e.results[0][0].transcript;
-      };
+      const rec = new SR(); rec.lang = "te-IN"; btn.classList.add("listening");
+      rec.onresult = e => { const el = document.getElementById("mainPrompt"); el.value = (el.value ? el.value + " " : "") + e.results[0][0].transcript; };
       rec.onend = () => { btn.classList.remove("listening"); activeRec = null; };
-      activeRec = rec;
-      rec.start();
+      activeRec = rec; rec.start();
     }
-
     function submitComposer() {
       const text = document.getElementById("mainPrompt").value.trim();
       if (!text && !attachments.length) return;
@@ -358,24 +349,14 @@
         ? `<video src="${a.url}" controls style="max-width:220px;border-radius:10px;margin-top:6px;display:block;"></video>`
         : `<img src="${a.url}" style="max-width:220px;border-radius:10px;margin-top:6px;display:block;" />`
       ).join("");
-
       log.innerHTML += `<div class="msg"><strong>మీరు:</strong> ${escapeHtml(text || "(Media attached)")}${previews}</div>`;
-      const reply = `Local studio note saved for "${escapeHtml(text || names)}". Connect a backend API for live Q&A.`;
-      log.innerHTML += `<div class="msg ai"><strong>మంత్రిక:</strong> ${reply}</div>`;
-
+      log.innerHTML += `<div class="msg ai"><strong>మంత్రిక:</strong> Local studio note saved for "${escapeHtml(text || names)}".</div>`;
       items.unshift({ type: currentTab, text: text || names, time: new Date().toLocaleString() });
       saveAll();
-
       if (currentTab === "image") generateImageWithTimer();
       if (currentTab === "video") startVideoAnim();
-
-      document.getElementById("mainPrompt").value = "";
-      attachments = [];
-      renderAttachments();
-      switchTab("chat");
-      log.scrollTop = log.scrollHeight;
+      document.getElementById("mainPrompt").value = ""; attachments = []; renderAttachments(); selectTab("chat"); log.scrollTop = log.scrollHeight;
     }
-
     function generateImageWithTimer() {
       cancelImageTimer();
       const total = Number(document.getElementById("imgTimerSec").value || 10);
@@ -391,8 +372,91 @@
         if (left <= 0) { cancelImageTimer(); drawImage(); status.textContent = `Completed in ${total}s`; }
       }, 1000);
     }
-
     function cancelImageTimer() {
       if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
       document.getElementById("timerOverlay").classList.remove("active");
-      document.getElementById("gen
+      document.getElementById("genImgBtn").disabled = false;
+    }
+    function drawImage() {
+      const canvas = document.getElementById("imgCanvas"), ratio = document.getElementById("imgRatio").value;
+      canvas.width = ratio === "9:16" ? 450 : 800; canvas.height = ratio === "9:16" ? 800 : 450;
+      const ctx = canvas.getContext("2d"), style = document.getElementById("imgStyle").value;
+      const last = (items.find(x => x.text) || {}).text || "Welcome to Mantrika AI";
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, "#3b1730"); grad.addColorStop(0.5, "#1b203b"); grad.addColorStop(1, "#0f3352");
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = style === "devotional" ? "#f472b6" : "#38bdf8";
+      ctx.beginPath(); ctx.arc(canvas.width * 0.78, canvas.height * 0.25, 65, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f8fafc"; ctx.font = "bold 28px system-ui"; ctx.fillText("Mantrika • " + style, 32, 60);
+      ctx.font = "20px system-ui"; wrapText(ctx, last, 32, 115, canvas.width - 64, 30);
+    }
+    function saveNotebook() {
+      const text = document.getElementById("notebookText").value.trim(); if (!text) return;
+      notes.unshift({ text, time: new Date().toLocaleString() }); saveAll(); document.getElementById("notebookText").value = ""; renderNotes();
+    }
+    function renderNotes() {
+      document.getElementById("notebookList").innerHTML = notes.length
+        ? notes.map(n => `<div class="msg">${escapeHtml(n.text)}<div class="status">${n.time}</div></div>`).join("") : `<div class="msg">No notes yet.</div>`;
+    }
+    function addSchedule() {
+      const title = document.getElementById("schedTitle").value.trim(), time = document.getElementById("schedTime").value; if (!title) return;
+      scheds.unshift({ title, time: time || "No time set" }); saveAll(); document.getElementById("schedTitle").value = ""; renderScheds();
+    }
+    function renderScheds() {
+      document.getElementById("schedList").innerHTML = scheds.length
+        ? scheds.map(s => `<div class="msg ai"><strong>${escapeHtml(s.title)}</strong><div class="status">${escapeHtml(s.time)}</div></div>`).join("") : `<div class="msg">No scheduled tasks.</div>`;
+    }
+    function clearSearch() { document.getElementById("searchInput").value = ""; renderHistory(); }
+    function renderHistory() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase();
+      const filtered = items.filter(x => x.text.toLowerCase().includes(q));
+      document.getElementById("historyList").innerHTML = filtered.length
+        ? filtered.map(x => `<div class="msg ai"><strong>[${x.type}]</strong> ${escapeHtml(x.text)}<div class="status">${x.time}</div></div>`).join("") : `<div class="msg">ఫలితాలు లేవు.</div>`;
+    }
+    function drawVideoFrame() {
+      const canvas = document.getElementById("vidCanvas"), ctx = canvas.getContext("2d");
+      const last = (items.find(x => x.text) || {}).text || "Welcome to Mantrika AI"; frame += 1;
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, "#2d152c"); grad.addColorStop(1, "#0f2942");
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const x = ((frame * 4) % (canvas.width + 160)) - 80, y = canvas.height * 0.58 + Math.sin(frame * 0.08) * 28;
+      ctx.fillStyle = "#f472b6"; ctx.beginPath(); ctx.arc(x, y, 42, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f8fafc"; ctx.font = "bold 26px system-ui"; ctx.fillText("Mantrika Video Preview", 32, 56);
+      ctx.font = "19px system-ui"; ctx.fillText(last.slice(0, 72), 32, 96);
+    }
+    function startVideoAnim() { if (animId) return; const loop = () => { drawVideoFrame(); animId = requestAnimationFrame(loop); }; loop(); document.getElementById("vidStatus").textContent = "Playing..."; }
+    function stopVideoAnim() { if (animId) { cancelAnimationFrame(animId); animId = null; } document.getElementById("vidStatus").textContent = "Paused"; }
+    function toggleRecord() {
+      const canvas = document.getElementById("vidCanvas"), btn = document.getElementById("recBtn");
+      if (!recorder || recorder.state === "inactive") {
+        if (!canvas.captureStream || typeof MediaRecorder === "undefined") return alert("WebM రికార్డింగ్ సపోర్ట్ లేదు.");
+        chunks = []; recorder = new MediaRecorder(canvas.captureStream(30));
+        recorder.ondataavailable = e => chunks.push(e.data);
+        recorder.onstop = () => {
+          const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(chunks, { type: "video/webm" }));
+          a.download = "mantrika-video.webm"; a.click(); document.getElementById("vidStatus").textContent = "Saved WebM";
+        };
+        startVideoAnim(); recorder.start(); btn.textContent = "Stop & Save WebM"; document.getElementById("vidStatus").textContent = "Recording...";
+      } else { recorder.stop(); btn.textContent = "Record WebM"; }
+    }
+    function clearAllLocal() {
+      if (!confirm("Local saved chats, notes, schedules clear చేయాలా?")) return;
+      items = []; notes = []; scheds = []; saveAll(); document.getElementById("chatLog").innerHTML = "";
+      renderHistory(); renderNotes(); renderScheds();
+    }
+    function downloadCanvas(id, filename) {
+      const a = document.createElement("a"); a.download = filename; a.href = document.getElementById(id).toDataURL("image/png"); a.click();
+    }
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(" "); let line = "";
+      for (const w of words) {
+        const test = line + w + " ";
+        if (ctx.measureText(test).width > maxWidth && line) { ctx.fillText(line, x, y); line = w + " "; y += lineHeight; } else line = test;
+      }
+      ctx.fillText(line, x, y);
+    }
+    function escapeHtml(s) { return s.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+    drawImage(); drawVideoFrame();
+  </script>
+</body>
+</html>
