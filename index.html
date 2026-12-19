@@ -37,7 +37,6 @@
       min-height: 100vh;
     }
 
-    /* Sidebar */
     aside {
       width: 245px;
       background: var(--sidebar-bg);
@@ -53,17 +52,8 @@
       border-bottom: 1px solid rgba(255,255,255,0.08);
       margin-bottom: 8px;
     }
-    .brand h1 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-    }
-    .brand p {
-      margin: 4px 0 0;
-      font-size: 12px;
-      color: #b7b3d9;
-    }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    .brand p { margin: 4px 0 0; font-size: 12px; color: #b7b3d9; }
     .nav-btn {
       width: 100%;
       text-align: left;
@@ -79,13 +69,8 @@
       gap: 10px;
     }
     .nav-btn:hover { background: rgba(255,255,255,0.07); }
-    .nav-btn.active {
-      background: var(--sidebar-active);
-      color: #ffffff;
-      font-weight: 600;
-    }
+    .nav-btn.active { background: var(--sidebar-active); color: #ffffff; font-weight: 600; }
 
-    /* Main Canvas */
     main {
       flex: 1;
       background: var(--canvas-bg);
@@ -94,7 +79,6 @@
       flex-direction: column;
       gap: 16px;
       overflow-y: auto;
-      position: relative;
     }
 
     .search-bar {
@@ -153,13 +137,11 @@
       border-radius: 16px;
       padding: 14px 18px;
       border: 1px solid var(--border);
-      line-height: 1.6;
+      line-height: 1.65;
       font-size: 15px;
     }
     .msg-card.user { background: var(--user-bubble); }
     .msg-card.ai { background: var(--ai-bubble); }
-    .msg-card ul { margin: 8px 0 0 20px; padding: 0; }
-    .msg-card li { margin-bottom: 5px; }
 
     .card {
       background: var(--card-bg);
@@ -172,7 +154,7 @@
     }
     .card h3 { margin: 0; font-size: 17px; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    input[type="text"], input[type="url"], textarea, select {
+    input[type="text"], input[type="url"], textarea {
       padding: 10px 14px;
       border-radius: 12px;
       border: 1px solid var(--border);
@@ -191,7 +173,6 @@
       cursor: pointer;
     }
 
-    /* Bottom Composer */
     .composer-wrap {
       position: fixed;
       left: 245px;
@@ -228,6 +209,10 @@
       cursor: pointer;
       font-size: 16px;
     }
+    .icon-btn.listening {
+      background: #ffe1ee;
+      border-color: #ff5ca8;
+    }
 
     @media (max-width: 780px) {
       aside { width: 190px; }
@@ -262,12 +247,10 @@
       <div class="meta" id="statusMeta">Mic ready • te-IN • API Connected</div>
     </section>
 
-    <!-- Chat -->
     <section id="panel-chat" class="panel active">
       <div id="chatList"></div>
     </section>
 
-    <!-- Images -->
     <section id="panel-images" class="panel">
       <div class="card">
         <h3>Image Prompt Studio</h3>
@@ -278,7 +261,6 @@
       </div>
     </section>
 
-    <!-- Videos -->
     <section id="panel-videos" class="panel">
       <div class="card">
         <h3>Video Script &amp; Scene Studio</h3>
@@ -289,7 +271,6 @@
       </div>
     </section>
 
-    <!-- Assets -->
     <section id="panel-assets" class="panel">
       <div class="card">
         <h3>Saved Assets</h3>
@@ -297,7 +278,6 @@
       </div>
     </section>
 
-    <!-- Library -->
     <section id="panel-library" class="panel">
       <div class="card">
         <h3>Content Library</h3>
@@ -305,7 +285,6 @@
       </div>
     </section>
 
-    <!-- Notebooks -->
     <section id="panel-notebooks" class="panel">
       <div class="card">
         <h3>Notebooks</h3>
@@ -316,7 +295,6 @@
       </div>
     </section>
 
-    <!-- Scheduled -->
     <section id="panel-scheduled" class="panel">
       <div class="card">
         <h3>Scheduled Uploads</h3>
@@ -329,7 +307,6 @@
       </div>
     </section>
 
-    <!-- Customise & API -->
     <section id="panel-settings" class="panel">
       <div class="card">
         <h3>Mic Language</h3>
@@ -361,7 +338,7 @@
     <div class="composer">
       <button class="icon-btn" title="New Chat" onclick="resetChat()">+</button>
       <input id="composerInput" type="text" placeholder="Ask Mantrika, describe image/video..." onkeydown="if(event.key==='Enter') sendChat()" />
-      <button class="icon-btn" title="Voice Input" onclick="startVoice()">🎤</button>
+      <button id="micBtn" class="icon-btn" title="Voice Input" onclick="toggleVoice()">🎤</button>
       <button class="btn-primary" onclick="sendChat()">Send</button>
     </div>
   </div>
@@ -374,6 +351,9 @@
     const NOTE_KEY = "mantrika_note";
     const SCHED_KEY = "mantrika_sched";
 
+    let activeRec = null;
+    let triedFallback = false;
+
     function getWorkerUrl() {
       const saved = (localStorage.getItem(URL_KEY) || "").trim().replace(/\/+$/, "");
       if (!saved || saved.includes("github.io")) return DEFAULT_WORKER;
@@ -384,9 +364,9 @@
       return localStorage.getItem(LANG_KEY) || "te-IN";
     }
 
-    function updateMeta() {
+    function updateMeta(customText) {
       document.getElementById("statusMeta").textContent =
-        `Mic ready • ${getLang()} • API Connected`;
+        customText || `Mic ready • ${getLang()} • API Connected`;
     }
 
     function setLang(lang) {
@@ -413,11 +393,7 @@
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       const target = document.getElementById("panel-" + tab);
       if (target) target.classList.add("active");
-      if (tab === "chat") {
-        document.querySelector(".composer-wrap").style.display = "block";
-      } else {
-        document.querySelector(".composer-wrap").style.display = "none";
-      }
+      document.querySelector(".composer-wrap").style.display = tab === "chat" ? "block" : "none";
     }
 
     function escapeHtml(str) {
@@ -430,6 +406,7 @@
     function formatAiText(raw) {
       const clean = escapeHtml(raw)
         .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/^\* /gm, "• ")
         .replace(/\n\* /g, "\n• ")
         .replace(/\n/g, "<br>");
       return `<strong>మంత్రిక:</strong><br>${clean}`;
@@ -440,11 +417,9 @@
       const card = document.createElement("div");
       card.className = `msg-card ${role}`;
       card.dataset.text = text.toLowerCase();
-      if (isHtml) {
-        card.innerHTML = text;
-      } else {
-        card.innerHTML = `<strong>${role === "user" ? "మీరు" : "మంత్రిక"}:</strong> ${escapeHtml(text)}`;
-      }
+      card.innerHTML = isHtml
+        ? text
+        : `<strong>${role === "user" ? "మీరు" : "మంత్రిక"}:</strong> ${escapeHtml(text)}`;
       list.appendChild(card);
       card.scrollIntoView({ behavior: "smooth", block: "end" });
       return card;
@@ -503,20 +478,82 @@
       }
     }
 
-    function startVoice() {
+    function stopVoice() {
+      if (activeRec) {
+        try { activeRec.stop(); } catch (_) {}
+        activeRec = null;
+      }
+      document.getElementById("micBtn").classList.remove("listening");
+      updateMeta();
+    }
+
+    function toggleVoice() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        appendCard("ai", "ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ సపోర్ట్ లేదు.");
+        appendCard("ai", "ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ సపోర్ట్ లేదు. Google Chrome వాడండి.");
         return;
       }
+
+      if (activeRec) {
+        stopVoice();
+        return;
+      }
+
       const rec = new SR();
-      rec.lang = getLang();
+      activeRec = rec;
+      const lang = getLang();
+      rec.lang = lang;
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      document.getElementById("micBtn").classList.add("listening");
+      updateMeta(`Listening (${lang})... click 🎤 to stop`);
+
       rec.onresult = (e) => {
-        const transcript = e.results[0][0].transcript;
-        document.getElementById("composerInput").value = transcript;
-        sendChat();
+        const transcript = (e.results?.[0]?.[0]?.transcript || "").trim();
+        triedFallback = false;
+        stopVoice();
+        if (transcript) {
+          document.getElementById("composerInput").value = transcript;
+          sendChat();
+        }
       };
-      rec.start();
+
+      rec.onerror = (e) => {
+        const err = e?.error || "unknown";
+        stopVoice();
+
+        if ((err === "language-not-supported" || err === "network") && lang === "te-IN" && !triedFallback) {
+          triedFallback = true;
+          localStorage.setItem(LANG_KEY, "en-IN");
+          updateMeta("te-IN failed → switched to en-IN");
+          appendCard("ai", "తెలుగు వాయిస్ సర్వీస్ అందుబాటులో లేనందున en-IN కి మార్చాను. మళ్ళీ 🎤 నొక్కండి.");
+          return;
+        }
+
+        if (err === "not-allowed" || err === "service-not-allowed") {
+          appendCard("ai", "మైక్ పర్మిషన్ బ్లాక్ అయింది. Chrome అడ్రస్ బార్ పక్కన Site settings లో Microphone ని Allow చేయండి.");
+        } else if (err === "no-speech") {
+          appendCard("ai", "మాట వినిపించలేదు. మైక్ దగ్గరగా మాట్లాడి మళ్ళీ 🎤 నొక్కండి.");
+        } else if (err === "audio-capture") {
+          appendCard("ai", "మైక్రోఫోన్ కనెక్ట్ కాలేదు. Windows Privacy → Microphone ఆన్‌లో ఉందో చూడండి.");
+        } else {
+          appendCard("ai", `మైక్ ఎర్రర్ (${err}). మళ్ళీ 🎤 నొక్కి చూడండి.`);
+        }
+      };
+
+      rec.onend = () => {
+        activeRec = null;
+        document.getElementById("micBtn").classList.remove("listening");
+        updateMeta();
+      };
+
+      try {
+        rec.start();
+      } catch (err) {
+        stopVoice();
+        appendCard("ai", `మైక్ ప్రారంభించలేకపోయాను: ${err.message}`);
+      }
     }
 
     function saveNotebook() {
@@ -551,7 +588,6 @@
       updateMeta();
     }
 
-    // Init
     setTheme(localStorage.getItem(THEME_KEY) || "default");
     document.getElementById("workerUrlInput").value = getWorkerUrl();
     document.getElementById("notebookText").value = localStorage.getItem(NOTE_KEY) || "";
