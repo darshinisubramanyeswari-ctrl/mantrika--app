@@ -14,7 +14,6 @@
       --bg-grad: linear-gradient(145deg, #3a1d35 0%, #1d2238 48%, #153654 100%);
       --sidebar-bg: rgba(34, 24, 48, 0.94);
       --panel-bg: rgba(247, 242, 250, 0.96);
-      --card-bg: #ffffff;
       --text: #0f172a;
       --muted: #475569;
     }
@@ -258,7 +257,7 @@
   </div>
 
   <script>
-    const KEY_ITEMS = "mantrika_v4_items", KEY_NOTES = "mantrika_v4_notes", KEY_SCHED = "mantrika_v4_sched", KEY_ASSETS = "mantrika_v4_assets", KEY_API = "mantrika_v4_api", KEY_LANG = "mantrika_v4_lang";
+    const KEY_ITEMS = "mantrika_v5_items", KEY_NOTES = "mantrika_v5_notes", KEY_SCHED = "mantrika_v5_sched", KEY_ASSETS = "mantrika_v5_assets", KEY_API = "mantrika_v5_api", KEY_LANG = "mantrika_v5_lang";
     let items = JSON.parse(localStorage.getItem(KEY_ITEMS) || "[]");
     let notes = JSON.parse(localStorage.getItem(KEY_NOTES) || "[]");
     let scheds = JSON.parse(localStorage.getItem(KEY_SCHED) || "[]");
@@ -321,7 +320,10 @@
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) { alert("ఈ బ్రౌజర్‌లో Speech Recognition లేదు. Chrome వాడండి."); return; }
       const btn = document.getElementById("micBtn");
-      if (activeRec) { activeRec.stop(); activeRec = null; btn.classList.remove("listening"); updateMicStatus(); return; }
+      if (activeRec) {
+        try { activeRec.stop(); } catch (_) {}
+        activeRec = null; btn.classList.remove("listening"); updateMicStatus(); return;
+      }
       const rec = new SR();
       rec.lang = micLang; rec.interimResults = true; rec.continuous = false;
       const baseText = document.getElementById("mainPrompt").value;
@@ -343,31 +345,64 @@
 
     async function submitComposer() {
       const input = document.getElementById("mainPrompt");
-      const text = input.value.trim();
-      if (!text && !attachments.length) return;
-      const names = attachments.map(a => a.name).join(", ");
       const log = document.getElementById("chatLog");
+      const statusBar = document.getElementById("micStatusBar");
+
+      if (activeRec) {
+        try { activeRec.stop(); } catch (_) {}
+        activeRec = null;
+        document.getElementById("micBtn").classList.remove("listening");
+      }
+
+      const text = (input.value || "").trim();
+      if (!text && !attachments.length) {
+        statusBar.textContent = "ముందు మాట్లాడండి లేదా టెక్స్ట్/ఫైల్ ఎంచుకోండి.";
+        return;
+      }
+
+      const names = attachments.map(a => a.name).join(", ");
       const previews = attachments.map(a => a.type.startsWith("video/")
         ? `<video src="${a.url}" controls style="max-width:220px;border-radius:10px;margin-top:6px;display:block;"></video>`
         : `<img src="${a.url}" style="max-width:220px;border-radius:10px;margin-top:6px;display:block;" />`
       ).join("");
+
+      selectTab("chat");
       log.innerHTML += `<div class="msg"><strong>మీరు:</strong> ${escapeHtml(text || "(Media attached)")}${previews}</div>`;
+      const pendingId = "pending-" + Date.now();
+      log.innerHTML += `<div id="${pendingId}" class="msg ai"><strong>మంత్రిక:</strong> Sending...</div>`;
+      log.scrollTop = log.scrollHeight;
+
+      const currentAttachments = [...attachments];
+      input.value = "";
+      attachments = [];
+      renderAttachments();
+
       items.unshift({ type: currentTab, text: text || names, time: new Date().toLocaleString() });
       if (text) assets.unshift({ id: Date.now() + Math.random(), kind: "prompt", title: text, src: "", time: new Date().toLocaleString() });
       saveAll();
 
-      let reply = `Backend URL ఇంకా సెట్ చేయలేదు. Customise & API లో Worker URL ఇస్తే నిజమైన సమాధానం వస్తుంది.`;
+      let reply = "Local mode: మెసేజ్ సేవ్ అయింది. నిజమైన AI సమాధానం కోసం Customise & API లో Worker URL పెట్టండి.";
       if (apiUrl && text) {
         try {
-          const res = await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: text }) });
+          const res = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt: text, lang: micLang })
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
           const data = await res.json();
-          reply = data.reply || data.text || reply;
-        } catch (err) { reply = "API request failed: " + err.message; }
+          reply = data.reply || data.text || data.output || reply;
+        } catch (err) {
+          reply = `API కనెక్షన్ ఎర్రర్ (${err.message}). Local mode లో సేవ్ అయింది.`;
+        }
       }
-      log.innerHTML += `<div class="msg ai"><strong>మంత్రిక:</strong> ${escapeHtml(reply)}</div>`;
-      if (currentTab === "image") generateImageWithTimer();
-      if (currentTab === "video") startVideoAnim();
-      input.value = ""; attachments = []; renderAttachments(); selectTab("chat"); log.scrollTop = log.scrollHeight;
+
+      const pendingEl = document.getElementById(pendingId);
+      if (pendingEl) pendingEl.innerHTML = `<strong>మంత్రిక:</strong> ${escapeHtml(reply)}`;
+      if (currentTab === "image" && currentAttachments.length === 0) generateImageWithTimer();
+      if (currentTab === "video" && currentAttachments.length === 0) startVideoAnim();
+      updateMicStatus();
+      log.scrollTop = log.scrollHeight;
     }
 
     function generateImageWithTimer() {
