@@ -1,4 +1,5 @@
-<!DOCTYPE html>
+
+  <!DOCTYPE html>
 <html lang="te">
 <head>
   <meta charset="UTF-8" />
@@ -13,7 +14,7 @@
       --white: #ffffff;
       --ink: #1f2937;
       --muted: #4b5563;
-      --card: rgba(255, 255, 255, 0.9);
+      --card: rgba(255, 255, 255, 0.94);
       --border: rgba(31, 41, 55, 0.12);
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -22,10 +23,10 @@
       min-height: 100vh;
       background: linear-gradient(135deg, var(--pink), var(--white) 50%, var(--blue));
       color: var(--ink);
-      padding: 16px;
+      padding: 16px 16px 128px;
     }
     .app {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       background: var(--card);
       border: 1px solid var(--border);
@@ -33,23 +34,11 @@
       padding: 20px;
       box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
     }
-    .top {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
+    .top { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 14px; }
     h1 { margin: 0; font-size: 26px; }
     .sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
-    .search-wrap {
-      display: flex;
-      gap: 8px;
-      flex: 1 1 280px;
-      max-width: 420px;
-    }
-    input, textarea, select {
+    .search-wrap { display: flex; gap: 8px; flex: 1 1 260px; max-width: 380px; }
+    input, select {
       width: 100%;
       border: 1px solid #cbd5e1;
       border-radius: 12px;
@@ -58,13 +47,7 @@
       background: #fff;
       color: var(--ink);
     }
-    textarea { min-height: 88px; resize: vertical; }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .tab, button {
       border: none;
       border-radius: 12px;
@@ -74,41 +57,63 @@
       color: #111827;
       background: #eef2ff;
     }
-    .tab.active, .primary {
-      background: linear-gradient(90deg, #ff9ec7, #7cc8ff);
-    }
+    .tab.active, .primary { background: linear-gradient(90deg, #ff9ec7, #7cc8ff); }
     .panel { display: none; }
     .panel.active { display: block; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
     .box {
       margin-top: 14px;
       padding: 14px;
       border-radius: 16px;
       background: #fff;
       border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
     }
-    canvas {
-      width: 100%;
-      border-radius: 14px;
-      background: #fff;
-      border: 1px solid var(--border);
-      display: block;
+    canvas { width: 100%; border-radius: 14px; background: #fff; border: 1px solid var(--border); display: block; }
+    .timer-overlay {
+      position: absolute; inset: 14px; border-radius: 14px;
+      background: rgba(17, 24, 39, 0.72); color: #fff;
+      display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      backdrop-filter: blur(4px);
     }
-    .log {
-      max-height: 240px;
-      overflow: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .msg {
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: #fdf2f8;
-      font-size: 14px;
-    }
+    .timer-overlay.active { display: flex; }
+    .timer-num { font-size: 42px; font-weight: 800; }
+    .bar-wrap { width: 70%; max-width: 320px; height: 10px; background: rgba(255,255,255,0.25); border-radius: 999px; overflow: hidden; }
+    .bar { height: 100%; width: 0%; background: linear-gradient(90deg, #ff9ec7, #7cc8ff); transition: width 0.25s linear; }
+    .log { max-height: 280px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+    .msg { padding: 10px 12px; border-radius: 12px; background: #fdf2f8; font-size: 14px; }
     .msg.ai { background: #eff6ff; }
+    .attach-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .chip {
+      position: relative; display: inline-flex; align-items: center; gap: 6px;
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 6px 10px; font-size: 12px;
+    }
+    .chip img, .chip video { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; }
+    .chip button { padding: 2px 6px; border-radius: 999px; background: #fee2e2; color: #991b1b; }
+    .composer-wrap {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      padding: 10px 14px 14px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      z-index: 50;
+    }
+    .composer {
+      max-width: 980px; margin: 0 auto;
+      display: flex; align-items: center; gap: 8px;
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 24px; padding: 6px 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 999px; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
+      background: #f1f5f9; flex: 0 0 auto;
+    }
+    .icon-btn.listening { background: #fecdd3; }
+    .composer input[type="text"] { border: none; outline: none; padding: 8px 6px; font-size: 15px; background: transparent; }
+    .send-btn { padding: 9px 14px; border-radius: 999px; background: linear-gradient(90deg, #ff9ec7, #7cc8ff); flex: 0 0 auto; }
     .status { font-size: 13px; color: var(--muted); margin-top: 8px; }
   </style>
 </head>
@@ -120,145 +125,190 @@
         <p class="sub">Light Pink • White • Light Sky Blue Studio</p>
       </div>
       <div class="search-wrap">
-        <input id="searchInput" type="search" placeholder="Saved prompts / history search..." oninput="renderHistory()" />
+        <input id="searchInput" type="search" placeholder="Library / History search..." oninput="renderHistory()" />
         <button onclick="clearSearch()">Clear</button>
       </div>
     </div>
 
     <div class="tabs">
-      <button class="tab active" data-tab="chat" onclick="switchTab('chat')">Chat AI</button>
-      <button class="tab" data-tab="image" onclick="switchTab('image')">Image Studio</button>
-      <button class="tab" data-tab="video" onclick="switchTab('video')">Video Studio</button>
-      <button class="tab" data-tab="saved" onclick="switchTab('saved')">Saved & History</button>
+      <button class="tab active" data-tab="chat" onclick="switchTab('chat')">Chat</button>
+      <button class="tab" data-tab="image" onclick="switchTab('image')">Images</button>
+      <button class="tab" data-tab="video" onclick="switchTab('video')">Videos</button>
+      <button class="tab" data-tab="library" onclick="switchTab('library')">Library</button>
     </div>
 
-    <!-- CHAT TAB -->
     <section id="panel-chat" class="panel active">
-      <textarea id="chatPrompt" placeholder="మీ ప్రశ్న లేదా వీడియో ఐడియా రాయండి..."></textarea>
-      <div class="row">
-        <button class="primary" onclick="sendChat()">Send</button>
-        <button onclick="startMic('chatPrompt')">🎤 Mic (Telugu/EN)</button>
-        <button onclick="savePrompt('chatPrompt')">Save Prompt</button>
-      </div>
-      <div class="box">
-        <div id="chatLog" class="log"></div>
-      </div>
+      <div class="box"><div id="chatLog" class="log"></div></div>
     </section>
 
-    <!-- IMAGE TAB -->
     <section id="panel-image" class="panel">
-      <textarea id="imgPrompt" placeholder="ఉదా: South Indian village house at golden hour, warm lamps..."></textarea>
-      <div class="grid2">
+      <div class="grid3">
         <select id="imgStyle">
           <option value="village">3D Village Scene</option>
           <option value="pastel">Dreamy Pastel Card</option>
-          <option value="thumbnail">YouTube Thumbnail Layout</option>
+          <option value="thumbnail">YouTube Thumbnail</option>
         </select>
         <select id="imgRatio">
           <option value="16:9">16:9 (Widescreen)</option>
           <option value="9:16">9:16 (Shorts)</option>
         </select>
+        <select id="imgTimerSec">
+          <option value="10">Timer: 10 Seconds</option>
+          <option value="20">Timer: 20 Seconds</option>
+        </select>
       </div>
       <div class="row">
-        <button class="primary" onclick="drawImage()">Generate Image</button>
-        <button onclick="startMic('imgPrompt')">🎤 Mic</button>
+        <button class="primary" id="genImgBtn" onclick="generateImageWithTimer()">Generate Image</button>
+        <button onclick="cancelImageTimer()">Cancel</button>
         <button onclick="downloadCanvas('imgCanvas', 'mantrika-image.png')">Download PNG</button>
       </div>
+      <div class="status" id="imgStatus">Ready</div>
       <div class="box">
         <canvas id="imgCanvas" width="800" height="450"></canvas>
+        <div id="timerOverlay" class="timer-overlay">
+          <div>Generating Image...</div>
+          <div id="timerNum" class="timer-num">10s</div>
+          <div class="bar-wrap"><div id="timerBar" class="bar"></div></div>
+        </div>
       </div>
     </section>
 
-    <!-- VIDEO TAB -->
     <section id="panel-video" class="panel">
-      <textarea id="vidPrompt" placeholder="1-minute story or rhyme scene prompt..."></textarea>
       <div class="row">
-        <button class="primary" onclick="startVideoAnim()">Play Motion Preview</button>
+        <button class="primary" onclick="startVideoAnim()">Play Motion</button>
         <button onclick="stopVideoAnim()">Pause</button>
-        <button onclick="startMic('vidPrompt')">🎤 Mic</button>
         <button id="recBtn" onclick="toggleRecord()">Record WebM</button>
       </div>
-      <div class="status" id="vidStatus">Ready (Local Canvas Motion)</div>
-      <div class="box">
-        <canvas id="vidCanvas" width="800" height="450"></canvas>
-      </div>
+      <div class="status" id="vidStatus">Ready</div>
+      <div class="box"><canvas id="vidCanvas" width="800" height="450"></canvas></div>
     </section>
 
-    <!-- SAVED TAB -->
-    <section id="panel-saved" class="panel">
+    <section id="panel-library" class="panel">
       <div id="historyList" class="log"></div>
     </section>
   </div>
 
+  <!-- Gemini-style Fixed Composer Bar -->
+  <div class="composer-wrap">
+    <div style="max-width:980px;margin:0 auto;">
+      <div id="attachStrip" class="attach-strip"></div>
+      <div class="composer">
+        <input id="mediaInput" type="file" accept="image/*,video/*" multiple hidden onchange="handleFiles(this.files)" />
+        <button class="icon-btn" title="Add photos or videos" onclick="document.getElementById('mediaInput').click()">+</button>
+        <input id="mainPrompt" type="text" placeholder="Ask Mantrika, describe image/video..." onkeydown="if(event.key==='Enter') submitComposer()" />
+        <button id="micBtn" class="icon-btn" title="Voice input" onclick="toggleMic()">🎤</button>
+        <button class="send-btn" onclick="submitComposer()">Send</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = "mantrika_items_v1";
+    const STORAGE_KEY = "mantrika_items_v3";
     let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    let animId = null;
-    let frame = 0;
-    let recorder = null;
-    let chunks = [];
+    let attachments = [];
+    let currentTab = "chat";
+    let timerInterval = null, animId = null, frame = 0, recorder = null, chunks = [], activeRec = null;
 
-    function saveStore() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    }
-
+    function saveStore() { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
     function switchTab(name) {
+      currentTab = name;
       document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.getElementById("panel-" + name).classList.add("active");
-      if (name === "saved") renderHistory();
+      if (name === "library") renderHistory();
     }
 
-    function startMic(targetId) {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        alert("ఈ బ్రౌజర్‌లో Mic Speech Recognition సపోర్ట్ లేదు. Chrome లో ప్రయత్నించండి.");
-        return;
+    function handleFiles(fileList) {
+      for (const file of fileList) {
+        const url = URL.createObjectURL(file);
+        attachments.push({ name: file.name, type: file.type, url });
       }
+      renderAttachments();
+      document.getElementById("mediaInput").value = "";
+    }
+
+    function removeAttachment(i) {
+      URL.revokeObjectURL(attachments[i].url);
+      attachments.splice(i, 1);
+      renderAttachments();
+    }
+
+    function renderAttachments() {
+      const strip = document.getElementById("attachStrip");
+      strip.innerHTML = attachments.map((a, i) => {
+        const media = a.type.startsWith("video/")
+          ? `<video src="${a.url}" muted></video>`
+          : `<img src="${a.url}" alt="${escapeHtml(a.name)}" />`;
+        return `<div class="chip">${media}<span>${escapeHtml(a.name.slice(0, 18))}</span><button onclick="removeAttachment(${i})">×</button></div>`;
+      }).join("");
+    }
+
+    function toggleMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return alert("Chrome లో Mic సపోర్ట్ చెక్ చేయండి.");
+      const btn = document.getElementById("micBtn");
+      if (activeRec) { activeRec.stop(); activeRec = null; btn.classList.remove("listening"); return; }
       const rec = new SR();
       rec.lang = "te-IN";
-      rec.onresult = (e) => {
-        const transcript = e.results[0][0].transcript;
-        const el = document.getElementById(targetId);
-        el.value = (el.value ? el.value + " " : "") + transcript;
+      btn.classList.add("listening");
+      rec.onresult = e => {
+        const el = document.getElementById("mainPrompt");
+        el.value = (el.value ? el.value + " " : "") + e.results[0][0].transcript;
       };
+      rec.onend = () => { btn.classList.remove("listening"); activeRec = null; };
+      activeRec = rec;
       rec.start();
     }
 
-    function sendChat() {
-      const input = document.getElementById("chatPrompt");
-      const text = input.value.trim();
-      if (!text) return;
+    function submitComposer() {
+      const text = document.getElementById("mainPrompt").value.trim();
+      if (!text && !attachments.length) return;
+      const names = attachments.map(a => a.name).join(", ");
       const log = document.getElementById("chatLog");
-      log.innerHTML += `<div class="msg"><strong>మీరు:</strong> ${escapeHtml(text)}</div>`;
-      const reply = `ఆలోచన: "${text.slice(0, 80)}" — దీనికి 3-షాట్ స్టోరీబోర్డ్: (1) Hook scene, (2) Character action, (3) Moral/Outro. Image Studio లేదా Video Studio లో ప్రివ్యూ చూడండి.`;
-      log.innerHTML += `<div class="msg ai"><strong>మంత్రిక:</strong> ${escapeHtml(reply)}</div>`;
-      items.unshift({ type: "chat", text, time: new Date().toLocaleString() });
+      const previews = attachments.map(a => a.type.startsWith("video/")
+        ? `<video src="${a.url}" controls style="max-width:220px;border-radius:10px;margin-top:6px;display:block;"></video>`
+        : `<img src="${a.url}" style="max-width:220px;border-radius:10px;margin-top:6px;display:block;" />`
+      ).join("");
+
+      log.innerHTML += `<div class="msg"><strong>మీరు:</strong> ${escapeHtml(text || "(Media attached)")}${previews}</div>`;
+      const reply = names
+        ? `అటాచ్ చేసిన ఫైల్స్ (${escapeHtml(names)}) తో "${escapeHtml(text || "scene")}" కోసం స్టోరీబోర్డ్/ప్రివ్యూ సిద్ధం.`
+        : `"${escapeHtml(text)}" కోసం Hook → Action → Moral స్టోరీబోర్డ్ సిద్ధం.`;
+      log.innerHTML += `<div class="msg ai"><strong>మంత్రిక:</strong> ${reply}</div>`;
+
+      items.unshift({ type: currentTab, text: text || names, time: new Date().toLocaleString() });
       saveStore();
-      input.value = "";
+
+      if (currentTab === "image") generateImageWithTimer();
+      if (currentTab === "video") startVideoAnim();
+
+      document.getElementById("mainPrompt").value = "";
+      attachments = [];
+      renderAttachments();
+      switchTab("chat");
       log.scrollTop = log.scrollHeight;
     }
 
-    function savePrompt(targetId) {
-      const text = document.getElementById(targetId).value.trim();
-      if (!text) return;
-      items.unshift({ type: "saved", text, time: new Date().toLocaleString() });
-      saveStore();
-      alert("Saved!");
+    function generateImageWithTimer() {
+      cancelImageTimer();
+      const total = Number(document.getElementById("imgTimerSec").value || 10);
+      let left = total;
+      const overlay = document.getElementById("timerOverlay"), numEl = document.getElementById("timerNum");
+      const barEl = document.getElementById("timerBar"), btn = document.getElementById("genImgBtn"), status = document.getElementById("imgStatus");
+      btn.disabled = true; overlay.classList.add("active"); numEl.textContent = left + "s"; barEl.style.width = "0%";
+      timerInterval = setInterval(() => {
+        left -= 1;
+        barEl.style.width = Math.min(100, Math.round(((total - left) / total) * 100)) + "%";
+        numEl.textContent = Math.max(0, left) + "s";
+        status.textContent = `Generating... ${Math.max(0, left)}s remaining`;
+        if (left <= 0) { cancelImageTimer(); drawImage(); status.textContent = `Completed in ${total}s`; }
+      }, 1000);
     }
 
-    function clearSearch() {
-      document.getElementById("searchInput").value = "";
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const q = (document.getElementById("searchInput").value || "").toLowerCase();
-      const list = document.getElementById("historyList");
-      const filtered = items.filter(x => x.text.toLowerCase().includes(q));
-      list.innerHTML = filtered.length
-        ? filtered.map(x => `<div class="msg ai"><strong>[${x.type}]</strong> ${escapeHtml(x.text)}<div class="sub">${x.time}</div></div>`).join("")
-        : `<div class="msg">ఫలితాలు లేవు.</div>`;
+    function cancelImageTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      document.getElementById("timerOverlay").classList.remove("active");
+      document.getElementById("genImgBtn").disabled = false;
     }
 
     function drawImage() {
@@ -268,136 +318,74 @@
       canvas.height = ratio === "9:16" ? 800 : 450;
       const ctx = canvas.getContext("2d");
       const style = document.getElementById("imgStyle").value;
-      const prompt = document.getElementById("imgPrompt").value.trim() || "Mantrika Scene";
+      const last = (items.find(x => x.text) || {}).text || "Mantrika Scene";
 
       const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, "#FFD6E7");
-      grad.addColorStop(0.5, "#FFFFFF");
-      grad.addColorStop(1, "#D6F0FF");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
+      grad.addColorStop(0, "#FFD6E7"); grad.addColorStop(0.5, "#FFFFFF"); grad.addColorStop(1, "#D6F0FF");
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = style === "village" ? "#fde68a" : "#fbcfe8";
-      ctx.beginPath();
-      ctx.arc(canvas.width * 0.78, canvas.height * 0.25, 65, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(canvas.width * 0.78, canvas.height * 0.25, 65, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#1f2937"; ctx.font = "bold 28px system-ui"; ctx.fillText("Mantrika • " + style, 32, 60);
+      ctx.font = "20px system-ui"; wrapText(ctx, last, 32, 115, canvas.width - 64, 30);
+    }
 
-      ctx.fillStyle = "#1f2937";
-      ctx.font = "bold 28px system-ui";
-      ctx.fillText("Mantrika • " + style, 32, 60);
-      ctx.font = "20px system-ui";
-      wrapText(ctx, prompt, 32, 115, canvas.width - 64, 30);
-
-      items.unshift({ type: "image", text: prompt, time: new Date().toLocaleString() });
-      saveStore();
+    function clearSearch() { document.getElementById("searchInput").value = ""; renderHistory(); }
+    function renderHistory() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase();
+      const list = document.getElementById("historyList");
+      const filtered = items.filter(x => x.text.toLowerCase().includes(q));
+      list.innerHTML = filtered.length
+        ? filtered.map(x => `<div class="msg ai"><strong>[${x.type}]</strong> ${escapeHtml(x.text)}<div class="sub">${x.time}</div></div>`).join("")
+        : `<div class="msg">ఫలితాలు లేవు.</div>`;
     }
 
     function drawVideoFrame() {
-      const canvas = document.getElementById("vidCanvas");
-      const ctx = canvas.getContext("2d");
-      const prompt = document.getElementById("vidPrompt").value.trim() || "Mantrika Motion Scene";
+      const canvas = document.getElementById("vidCanvas"), ctx = canvas.getContext("2d");
+      const last = (items.find(x => x.text) || {}).text || "Mantrika Motion Scene";
       frame += 1;
-
       const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, "#FFD6E7");
-      grad.addColorStop(0.5, "#FFFFFF");
-      grad.addColorStop(1, "#D6F0FF");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
+      grad.addColorStop(0, "#FFD6E7"); grad.addColorStop(0.5, "#FFFFFF"); grad.addColorStop(1, "#D6F0FF");
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
       const x = ((frame * 4) % (canvas.width + 160)) - 80;
       const y = canvas.height * 0.58 + Math.sin(frame * 0.08) * 28;
-      ctx.fillStyle = "#f472b6";
-      ctx.beginPath();
-      ctx.arc(x, y, 42, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#1f2937";
-      ctx.font = "bold 26px system-ui";
-      ctx.fillText("Mantrika Video Preview", 32, 56);
-      ctx.font = "19px system-ui";
-      ctx.fillText(prompt.slice(0, 72), 32, 96);
+      ctx.fillStyle = "#f472b6"; ctx.beginPath(); ctx.arc(x, y, 42, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#1f2937"; ctx.font = "bold 26px system-ui"; ctx.fillText("Mantrika Video Preview", 32, 56);
+      ctx.font = "19px system-ui"; ctx.fillText(last.slice(0, 72), 32, 96);
     }
 
-    function startVideoAnim() {
-      if (animId) return;
-      const loop = () => {
-        drawVideoFrame();
-        animId = requestAnimationFrame(loop);
-      };
-      loop();
-      document.getElementById("vidStatus").textContent = "Playing...";
-    }
-
-    function stopVideoAnim() {
-      if (animId) {
-        cancelAnimationFrame(animId);
-        animId = null;
-      }
-      document.getElementById("vidStatus").textContent = "Paused";
-    }
+    function startVideoAnim() { if (animId) return; const loop = () => { drawVideoFrame(); animId = requestAnimationFrame(loop); }; loop(); document.getElementById("vidStatus").textContent = "Playing..."; }
+    function stopVideoAnim() { if (animId) { cancelAnimationFrame(animId); animId = null; } document.getElementById("vidStatus").textContent = "Paused"; }
 
     function toggleRecord() {
-      const canvas = document.getElementById("vidCanvas");
-      const btn = document.getElementById("recBtn");
+      const canvas = document.getElementById("vidCanvas"), btn = document.getElementById("recBtn");
       if (!recorder || recorder.state === "inactive") {
-        if (!canvas.captureStream || typeof MediaRecorder === "undefined") {
-          alert("ఈ బ్రౌజర్‌లో WebM రికార్డింగ్ సపోర్ట్ లేదు.");
-          return;
-        }
-        chunks = [];
-        const stream = canvas.captureStream(30);
-        recorder = new MediaRecorder(stream);
+        if (!canvas.captureStream || typeof MediaRecorder === "undefined") return alert("WebM రికార్డింగ్ సపోర్ట్ లేదు.");
+        chunks = []; recorder = new MediaRecorder(canvas.captureStream(30));
         recorder.ondataavailable = e => chunks.push(e.data);
         recorder.onstop = () => {
-          const blob = new Blob(chunks, { type: "video/webm" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = "mantrika-video.webm";
-          a.click();
+          const url = URL.createObjectURL(new Blob(chunks, { type: "video/webm" }));
+          const a = document.createElement("a"); a.href = url; a.download = "mantrika-video.webm"; a.click();
           document.getElementById("vidStatus").textContent = "Saved WebM";
         };
-        startVideoAnim();
-        recorder.start();
-        btn.textContent = "Stop & Save WebM";
-        document.getElementById("vidStatus").textContent = "Recording...";
-      } else {
-        recorder.stop();
-        btn.textContent = "Record WebM";
-      }
+        startVideoAnim(); recorder.start(); btn.textContent = "Stop & Save WebM"; document.getElementById("vidStatus").textContent = "Recording...";
+      } else { recorder.stop(); btn.textContent = "Record WebM"; }
     }
 
     function downloadCanvas(id, filename) {
-      const canvas = document.getElementById(id);
-      const a = document.createElement("a");
-      a.download = filename;
-      a.href = canvas.toDataURL("image/png");
-      a.click();
+      const a = document.createElement("a"); a.download = filename;
+      a.href = document.getElementById(id).toDataURL("image/png"); a.click();
     }
-
     function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-      const words = text.split(" ");
-      let line = "";
+      const words = text.split(" "); let line = "";
       for (const w of words) {
         const test = line + w + " ";
-        if (ctx.measureText(test).width > maxWidth && line) {
-          ctx.fillText(line, x, y);
-          line = w + " ";
-          y += lineHeight;
-        } else {
-          line = test;
-        }
+        if (ctx.measureText(test).width > maxWidth && line) { ctx.fillText(line, x, y); line = w + " "; y += lineHeight; }
+        else line = test;
       }
       ctx.fillText(line, x, y);
     }
-
-    function escapeHtml(s) {
-      return s.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    }
-
-    drawImage();
-    drawVideoFrame();
+    function escapeHtml(s) { return s.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+    drawImage(); drawVideoFrame();
   </script>
 </body>
 </html>
