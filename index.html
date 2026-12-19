@@ -12,8 +12,8 @@
       --canvas-bg: #f6f4fc;
       --card-bg: #ffffff;
       --pastel-banner: linear-gradient(135deg, #ffe3f1 0%, #e7efff 55%, #fff5db 100%);
-      --user-bubble: #ffe9f2;
-      --ai-bubble: #eef5ff;
+      --user-bubble: #dcf8c6;
+      --ai-bubble: #ffffff;
       --text-dark: #1f2033;
       --text-muted: #5a5d7a;
       --text-light: #f4f3ff;
@@ -23,8 +23,8 @@
 
     body.berry-theme {
       --pastel-banner: linear-gradient(135deg, #ffd6e7 0%, #dceeff 100%);
-      --user-bubble: #ffe0ec;
-      --ai-bubble: #e3f2ff;
+      --user-bubble: #ffe4f0;
+      --ai-bubble: #f2f7ff;
     }
 
     * { box-sizing: border-box; }
@@ -110,14 +110,14 @@
     .hero-banner {
       background: var(--pastel-banner);
       border-radius: 24px;
-      padding: 26px 24px;
+      padding: 22px 24px;
       text-align: center;
       border: 2px solid #ffffff;
       box-shadow: 0 8px 24px rgba(48, 36, 98, 0.06);
     }
     .hero-banner h2 {
       margin: 0;
-      font-size: 34px;
+      font-size: 32px;
       background: linear-gradient(90deg, #ff5ca8, #6c8cff);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -132,16 +132,46 @@
     .panel { display: none; flex-direction: column; gap: 12px; }
     .panel.active { display: flex; }
 
+    /* WhatsApp-style left/right chat stream */
+    #chatList {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg-row {
+      display: flex;
+      width: 100%;
+    }
+    .msg-row.user {
+      justify-content: flex-end;
+    }
+    .msg-row.ai {
+      justify-content: flex-start;
+    }
     .msg-card {
-      background: var(--card-bg);
+      max-width: min(76%, 680px);
       border-radius: 16px;
-      padding: 14px 18px;
+      padding: 12px 16px;
       border: 1px solid var(--border);
       line-height: 1.65;
       font-size: 15px;
+      box-shadow: 0 3px 10px rgba(31, 32, 51, 0.05);
     }
-    .msg-card.user { background: var(--user-bubble); }
-    .msg-card.ai { background: var(--ai-bubble); }
+    .msg-row.user .msg-card {
+      background: var(--user-bubble);
+      border-bottom-right-radius: 4px;
+    }
+    .msg-row.ai .msg-card {
+      background: var(--ai-bubble);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: block;
+    }
 
     .card {
       background: var(--card-bg);
@@ -217,6 +247,7 @@
     @media (max-width: 780px) {
       aside { width: 190px; }
       .composer-wrap { left: 190px; }
+      .msg-card { max-width: 88%; }
     }
   </style>
 </head>
@@ -352,6 +383,7 @@
     const SCHED_KEY = "mantrika_sched";
 
     let activeRec = null;
+    let finalTranscript = "";
     let triedFallback = false;
 
     function getWorkerUrl() {
@@ -403,26 +435,44 @@
         .replace(/>/g, "&gt;");
     }
 
-    function formatAiText(raw) {
+    function formatAiHtml(raw) {
       const clean = escapeHtml(raw)
         .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
         .replace(/^\* /gm, "• ")
         .replace(/\n\* /g, "\n• ")
         .replace(/\n/g, "<br>");
-      return `<strong>మంత్రిక:</strong><br>${clean}`;
+      return `<span class="msg-label">మంత్రిక</span>${clean}`;
     }
 
-    function appendCard(role, text, isHtml = false) {
+    function appendCard(role, text, isFormattedAi = false) {
       const list = document.getElementById("chatList");
+      const row = document.createElement("div");
+      row.className = `msg-row ${role}`;
+      row.dataset.text = String(text).toLowerCase();
+
       const card = document.createElement("div");
-      card.className = `msg-card ${role}`;
-      card.dataset.text = text.toLowerCase();
-      card.innerHTML = isHtml
-        ? text
-        : `<strong>${role === "user" ? "మీరు" : "మంత్రిక"}:</strong> ${escapeHtml(text)}`;
-      list.appendChild(card);
-      card.scrollIntoView({ behavior: "smooth", block: "end" });
-      return card;
+      card.className = "msg-card";
+      if (role === "user") {
+        card.innerHTML = `<span class="msg-label">మీరు</span>${escapeHtml(text)}`;
+      } else if (isFormattedAi) {
+        card.innerHTML = formatAiHtml(text);
+      } else {
+        card.innerHTML = `<span class="msg-label">మంత్రిక</span>${escapeHtml(text)}`;
+      }
+
+      row.appendChild(card);
+      list.appendChild(row);
+      row.scrollIntoView({ behavior: "smooth", block: "end" });
+      return row;
+    }
+
+    function updateAiRow(row, text, isError = false) {
+      row.dataset.text = String(text).toLowerCase();
+      const card = row.querySelector(".msg-card");
+      card.innerHTML = isError
+        ? `<span class="msg-label">మంత్రిక</span>${escapeHtml(text)}`
+        : formatAiHtml(text);
+      row.scrollIntoView({ behavior: "smooth", block: "end" });
     }
 
     function resetChat() {
@@ -431,8 +481,8 @@
 
     function filterChats() {
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      document.querySelectorAll("#chatList .msg-card").forEach(c => {
-        c.style.display = !q || (c.dataset.text || "").includes(q) ? "block" : "none";
+      document.querySelectorAll("#chatList .msg-row").forEach(r => {
+        r.style.display = !q || (r.dataset.text || "").includes(q) ? "flex" : "none";
       });
     }
 
@@ -451,13 +501,15 @@
     }
 
     async function sendChat() {
+      stopVoice();
       const input = document.getElementById("composerInput");
       const prompt = (input.value || "").trim();
       if (!prompt) return;
       input.value = "";
+      finalTranscript = "";
 
       appendCard("user", prompt);
-      const pending = appendCard("ai", "Sending...");
+      const pendingRow = appendCard("ai", "Sending...");
 
       const url = getWorkerUrl();
       const lang = getLang().startsWith("en") ? "en" : "te";
@@ -471,10 +523,13 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
         const reply = data.reply || "సమాధానం రాలేదు.";
-        pending.dataset.text = reply.toLowerCase();
-        pending.innerHTML = formatAiText(reply);
+        updateAiRow(pendingRow, reply, false);
       } catch (err) {
-        pending.innerHTML = `<strong>మంత్రిక:</strong> API కనెక్షన్ ఎర్రర్ (${escapeHtml(err.message)}). URL: ${escapeHtml(url)}`;
+        updateAiRow(
+          pendingRow,
+          `API కనెక్షన్ ఎర్రర్ (${err.message}). URL: ${url}`,
+          true
+        );
       }
     }
 
@@ -503,20 +558,29 @@
       activeRec = rec;
       const lang = getLang();
       rec.lang = lang;
-      rec.interimResults = false;
+      rec.continuous = true;
+      rec.interimResults = true;
       rec.maxAlternatives = 1;
 
+      const input = document.getElementById("composerInput");
+      finalTranscript = (input.value || "").trim();
+      if (finalTranscript) finalTranscript += " ";
+
       document.getElementById("micBtn").classList.add("listening");
-      updateMeta(`Listening (${lang})... click 🎤 to stop`);
+      updateMeta(`Listening (${lang})... మాట్లాడి ఆగాక Send నొక్కండి`);
 
       rec.onresult = (e) => {
-        const transcript = (e.results?.[0]?.[0]?.transcript || "").trim();
-        triedFallback = false;
-        stopVoice();
-        if (transcript) {
-          document.getElementById("composerInput").value = transcript;
-          sendChat();
+        let interim = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const piece = e.results[i][0].transcript;
+          if (e.results[i].isFinal) {
+            finalTranscript += piece + " ";
+          } else {
+            interim += piece;
+          }
         }
+        input.value = (finalTranscript + interim).trim();
+        triedFallback = false;
       };
 
       rec.onerror = (e) => {
@@ -532,7 +596,7 @@
         }
 
         if (err === "not-allowed" || err === "service-not-allowed") {
-          appendCard("ai", "మైక్ పర్మిషన్ బ్లాక్ అయింది. Chrome అడ్రస్ బార్ పక్కన Site settings లో Microphone ని Allow చేయండి.");
+          appendCard("ai", "మైక్ పర్మిషన్ బ్లాక్ అయింది. Chrome Site Settings లో Microphone ని Allow చేయండి.");
         } else if (err === "no-speech") {
           appendCard("ai", "మాట వినిపించలేదు. మైక్ దగ్గరగా మాట్లాడి మళ్ళీ 🎤 నొక్కండి.");
         } else if (err === "audio-capture") {
@@ -564,7 +628,7 @@
     function renderSchedules() {
       const arr = JSON.parse(localStorage.getItem(SCHED_KEY) || "[]");
       document.getElementById("schedList").innerHTML = arr
-        .map(x => `<div class="msg-card">⏰ ${escapeHtml(x.title)} — ${escapeHtml(x.time)}</div>`)
+        .map(x => `<div class="msg-row ai"><div class="msg-card">⏰ ${escapeHtml(x.title)} — ${escapeHtml(x.time)}</div></div>`)
         .join("");
     }
 
