@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mantrika (మంత్రిక)</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#FFD6E7" />
+  <style>
+    :root {
+      --pink: #ffd6e7;
+      --blue: #d6f0ff;
+      --white: #ffffff;
+      --text: #1f2937;
+    }
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--pink), var(--white) 50%, var(--blue));
+      color: var(--text);
+      padding: 20px;
+    }
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin: 0 0 6px; font-size: 28px; }
+    p.sub { margin: 0 0 20px; color: #4b5563; }
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      padding: 12px;
+      font-size: 15px;
+    }
+    .row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(90deg, #ff9ec7, #7cc8ff);
+      color: #111827;
+    }
+    canvas {
+      width: 100%;
+      margin-top: 18px;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Mantrika (మంత్రిక)</h1>
+    <p class="sub">Light Pink • White • Light Sky Blue Studio</p>
+
+    <textarea id="prompt" placeholder="మీ వీడియో లేదా ఇమేజ్ ఐడియా రాయండి..."></textarea>
+    <div class="row">
+      <button onclick="renderScene()">Generate Preview</button>
+      <button onclick="downloadPng()">Download PNG</button>
+    </div>
+
+    <canvas id="scene" width="800" height="450"></canvas>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+
+    function renderScene() {
+      const text = document.getElementById("prompt").value.trim() || "Mantrika Scene";
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, "#FFD6E7");
+      grad.addColorStop(0.5, "#FFFFFF");
+      grad.addColorStop(1, "#D6F0FF");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#1f2937";
+      ctx.font = "bold 32px system-ui";
+      ctx.fillText("Mantrika Preview", 40, 80);
+
+      ctx.font = "22px system-ui";
+      ctx.fillText(text.slice(0, 60), 40, 140);
+    }
+
+    function downloadPng() {
+      const link = document.createElement("a");
+      link.download = "mantrika-preview.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    renderScene();
+  </script>
+</body>
+</html>
