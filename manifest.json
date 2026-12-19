@@ -1,0 +1,15 @@
+{
+  "name": "Mantrika - మంత్రిక",
+  "short_name": "Mantrika",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FFF7FA",
+  "theme_color": "#FFD6E7",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23FFD6E7'/><circle cx='50' cy='50' r='30' fill='%23D6F0FF'/><text x='50' y='64' font-size='46' text-anchor='middle' fill='%23222'>M</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
